@@ -1,0 +1,31 @@
+{
+  "name": "shuyanglanyuan-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "preview": "nuxt preview --port 3001",
+    "start": "node --env-file=.env .output/server/index.mjs",
+    "db:init": "node --env-file=.env scripts/init-db.mjs",
+    "db:migrate": "node --env-file=.env scripts/migrate-news.mjs",
+    "db:migrate:orchids": "node --env-file=.env scripts/migrate-orchids.mjs",
+    "db:migrate:device": "node --env-file=.env scripts/migrate-device.mjs",
+    "db:migrate:warehouse": "node --env-file=.env scripts/migrate-warehouse.mjs",
+    "qiniu:check": "node --env-file=.env scripts/qiniu-check.mjs",
+    "postinstall": "nuxt prepare"
+  },
+  "dependencies": {
+    "ip2region": "^4.0.1",
+    "nuxt": "^4.7.1",
+    "pg": "^8.23.1",
+    "qiniu": "^8.0.1",
+    "vant": "^4.10.2",
+    "vue": "^3.5.0",
+    "vue-router": "^4.5.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}

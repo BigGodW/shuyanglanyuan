@@ -1,0 +1,43 @@
+@import "tailwindcss";
+@import "vant/lib/index.css" layer(base);
+
+@theme {
+  --color-brand-50: #f3f7f4;
+  --color-brand-100: #e2ece5;
+  --color-brand-200: #c3d8cb;
+  --color-brand-300: #9abfa9;
+  --color-brand-400: #6fa084;
+  --color-brand-500: #4f8364;
+  --color-brand-600: #3c6a50;
+  --color-brand-700: #315441;
+  --color-brand-800: #284436;
+  --color-brand-900: #1d342a;
+  --color-gold-400: #d8b877;
+  --color-gold-500: #c9a45c;
+  --color-gold-600: #ab8746;
+  --color-cream: #faf8f3;
+
+  --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+}
+
+:root {
+  --van-primary-color: #3c6a50;
+  --van-success-color: #4f8364;
+  --van-radius-md: 8px;
+  --van-font-size-md: 14px;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-cream text-brand-900 font-sans antialiased;
+  overflow-x: hidden;
+}
+
+/* 移动端 Vant 组件在 PC 上的最大宽度收敛，避免卡片被拉得过宽 */
+.van-cell-group--inset,
+.van-form .van-cell-group {
+  @apply md:mx-0;
+}

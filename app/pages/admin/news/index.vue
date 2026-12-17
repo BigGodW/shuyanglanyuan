@@ -1,0 +1,207 @@
+<script setup>
+import { showToast, showConfirmDialog } from 'vant'
+
+definePageMeta({ layout: 'admin', middleware: 'admin-auth' })
+useHead({ title: '资讯管理 · 蜀杨兰园后台' })
+
+const requestFetch = useRequestFetch()
+const PAGE_SIZE = 10
+
+const filters = reactive({ category: '', status: '', q: '', page: 1 })
+const keyword = ref('')
+
+const { data, refresh, pending } = await useAsyncData('admin-news-list', () =>
+  requestFetch('/api/admin/news', {
+    query: {
+      category: filters.category || undefined,
+      status: filters.status || undefined,
+      q: filters.q || undefined,
+      page: filters.page,
+      pageSize: PAGE_SIZE
+    }
+  })
+)
+
+watch(
+  [() => filters.category, () => filters.status, () => filters.q, () => filters.page],
+  () => refresh()
+)
+
+const { data: catData } = await useAsyncData('admin-news-cats-list', () =>
+  requestFetch('/api/admin/news/categories')
+)
+const categories = computed(() => catData.value?.categories || [])
+
+const items = computed(() => data.value?.items || [])
+const total = computed(() => data.value?.total || 0)
+const totalPages = computed(() => Math.max(1, Math.ceil(total.value / PAGE_SIZE)))
+
+function fmtDate(iso) {
+  if (!iso) return '—'
+  const d = new Date(iso)
+  if (isNaN(d.getTime())) return '—'
+  const p = (n) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`
+}
+
+function applySearch() {
+  filters.q = keyword.value.trim()
+  filters.page = 1
+}
+function resetFilters() {
+  filters.category = ''
+  filters.status = ''
+  filters.q = ''
+  keyword.value = ''
+  filters.page = 1
+}
+function goPage(p) {
+  const target = Math.min(totalPages.value, Math.max(1, p))
+  if (target !== filters.page) filters.page = target
+}
+
+async function removeNews(n) {
+  try {
+    await showConfirmDialog({
+      title: '删除资讯',
+      message: `确定删除「${n.title}」吗？删除后不可恢复。`,
+      confirmButtonColor: '#ee0a24'
+    })
+  } catch {
+    return
+  }
+  try {
+    await $fetch(`/api/admin/news/${n.id}`, { method: 'DELETE' })
+    showToast({ type: 'success', message: '已删除' })
+    await refresh()
+  } catch (e) {
+    showToast({ type: 'fail', message: e?.data?.message || '删除失败' })
+  }
+}
+</script>
+
+<template>
+  <div>
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-lg font-semibold text-brand-900">资讯管理</h1>
+        <p class="mt-0.5 text-xs text-brand-800/50">共 {{ total }} 篇 · 草稿与已发布均在此管理</p>
+      </div>
+      <div class="flex gap-2">
+        <NuxtLink to="/admin/news/categories">
+          <van-button size="small" plain icon="setting-o">分类 / 标签</van-button>
+        </NuxtLink>
+        <NuxtLink to="/admin/news/new">
+          <van-button size="small" type="primary" icon="plus">新建文章</van-button>
+        </NuxtLink>
+      </div>
+    </div>
+
+    <!-- 筛选条 -->
+    <div class="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-brand-100 bg-white p-3">
+      <select
+        v-model="filters.category"
+        class="h-9 rounded-lg border border-brand-100 bg-white px-2 text-xs outline-none focus:border-brand-400"
+        @change="filters.page = 1"
+      >
+        <option value="">全部分类</option>
+        <option v-for="c in categories" :key="c.id" :value="c.id">{{ c.name }}</option>
+      </select>
+
+      <select
+        v-model="filters.status"
+        class="h-9 rounded-lg border border-brand-100 bg-white px-2 text-xs outline-none focus:border-brand-400"
+        @change="filters.page = 1"
+      >
+        <option value="">全部状态</option>
+        <option value="published">已发布</option>
+        <option value="draft">草稿</option>
+      </select>
+
+      <div class="flex flex-1 items-center gap-1">
+        <input
+          v-model="keyword"
+          type="text"
+          placeholder="搜索标题 / 摘要"
+          class="h-9 min-w-0 flex-1 rounded-lg border border-brand-100 bg-white px-3 text-sm outline-none focus:border-brand-400"
+          @keyup.enter="applySearch"
+        />
+        <van-button size="small" type="primary" @click="applySearch">搜索</van-button>
+      </div>
+
+      <van-button size="small" plain @click="resetFilters">重置</van-button>
+    </div>
+
+    <!-- 列表 -->
+    <div class="overflow-x-auto rounded-xl border border-brand-100 bg-white">
+      <van-loading v-if="pending" class="py-10" vertical>加载中…</van-loading>
+      <van-empty v-else-if="!items.length" description="暂无文章" />
+      <table v-else class="w-full min-w-[640px] text-sm">
+        <thead>
+          <tr class="border-b border-brand-100 bg-brand-50/40 text-left text-xs text-brand-800/60">
+            <th class="px-3 py-2.5 font-medium">标题</th>
+            <th class="px-3 py-2.5 font-medium">分类</th>
+            <th class="px-3 py-2.5 font-medium">标签</th>
+            <th class="px-3 py-2.5 font-medium">状态</th>
+            <th class="px-3 py-2.5 font-medium">浏览</th>
+            <th class="px-3 py-2.5 font-medium">更新时间</th>
+            <th class="px-3 py-2.5 text-right font-medium">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            v-for="n in items"
+            :key="n.id"
+            class="border-b border-brand-50 last:border-0 hover:bg-brand-50/30"
+          >
+            <td class="px-3 py-2.5">
+              <NuxtLink :to="`/admin/news/${n.id}`" class="font-medium text-brand-900 hover:underline">
+                {{ n.title || '（无标题）' }}
+              </NuxtLink>
+            </td>
+            <td class="px-3 py-2.5 text-brand-800/70">{{ n.category?.name || '—' }}</td>
+            <td class="px-3 py-2.5">
+              <div class="flex flex-wrap gap-1">
+                <van-tag v-for="t in n.tags" :key="t.id" plain size="medium">{{ t.name }}</van-tag>
+                <span v-if="!n.tags.length" class="text-brand-800/40">—</span>
+              </div>
+            </td>
+            <td class="px-3 py-2.5">
+              <van-tag :type="n.status === 'published' ? 'primary' : 'default'" size="medium">
+                {{ n.status === 'published' ? '已发布' : '草稿' }}
+              </van-tag>
+            </td>
+            <td class="px-3 py-2.5 text-brand-800/70">{{ n.view_count }}</td>
+            <td class="px-3 py-2.5 text-xs text-brand-800/50">{{ fmtDate(n.updated_at) }}</td>
+            <td class="px-3 py-2.5">
+              <div class="flex justify-end gap-2">
+                <NuxtLink :to="`/admin/news/${n.id}`">
+                  <van-button size="mini" plain>编辑</van-button>
+                </NuxtLink>
+                <van-button size="mini" type="danger" plain @click="removeNews(n)">删除</van-button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 分页 -->
+    <div v-if="totalPages > 1" class="mt-4 flex items-center justify-center gap-2">
+      <van-button size="small" plain :disabled="filters.page <= 1" @click="goPage(filters.page - 1)">
+        上一页
+      </van-button>
+      <span class="text-xs text-brand-800/60">
+        {{ filters.page }} / {{ totalPages }}
+      </span>
+      <van-button
+        size="small"
+        plain
+        :disabled="filters.page >= totalPages"
+        @click="goPage(filters.page + 1)"
+      >
+        下一页
+      </van-button>
+    </div>
+  </div>
+</template>

@@ -1,0 +1,124 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e3]:
+    - banner [ref=e4]:
+      - generic [ref=e5]:
+        - link "兰 蜀杨兰园 SHUYANG ORCHID GARDEN" [ref=e6] [cursor=pointer]:
+          - /url: /
+          - generic [ref=e7]: 兰
+          - generic [ref=e8]:
+            - generic [ref=e9]: 蜀杨兰园
+            - generic [ref=e10]: SHUYANG ORCHID GARDEN
+        - text:     
+        - button "打开菜单" [ref=e121]:
+          - generic [ref=e122]: 
+    - main [ref=e25]:
+      - generic [ref=e27]:
+        - navigation [ref=e28]:
+          - link "首页" [ref=e29] [cursor=pointer]:
+            - /url: /
+          - generic [ref=e30]: /
+          - link "兰花品种" [ref=e31] [cursor=pointer]:
+            - /url: /products
+          - generic [ref=e32]: /
+          - generic [ref=e33]: 素心建兰
+        - generic [ref=e34]:
+          - generic [ref=e35]:
+            - generic [ref=e36]:
+              - generic [ref=e38]:
+                - img "素心建兰 图 1" [ref=e40]
+                - img "素心建兰 图 2" [ref=e42]
+                - img "素心建兰 图 3" [ref=e44]
+              - generic [ref=e45]: 1 / 3
+            - generic [ref=e46]:
+              - button [ref=e47]:
+                - img "缩略图 1" [ref=e48]
+              - button [ref=e49]:
+                - img "缩略图 2" [ref=e50]
+              - button [ref=e51]:
+                - img "缩略图 3" [ref=e52]
+          - generic [ref=e53]:
+            - generic [ref=e54]:
+              - link "建兰" [ref=e55] [cursor=pointer]:
+                - /url: /products?category=3
+              - link "素心" [ref=e57] [cursor=pointer]:
+                - /url: /products?type=5
+            - heading "素心建兰" [level=1] [ref=e59]
+            - paragraph [ref=e60]: 花香清远，适合家庭养植，四季可赏。
+            - generic [ref=e61]:
+              - generic [ref=e62]:
+                - generic [ref=e63]:
+                  - paragraph [ref=e64]: 参考价格
+                  - paragraph [ref=e65]: ¥280
+                - generic [ref=e66]: 现货 12 株
+              - generic [ref=e67]:
+                - link [ref=e68] [cursor=pointer]:
+                  - /url: /contact?orchid=%E7%B4%A0%E5%BF%83%E5%BB%BA%E5%85%B0
+                  - button " 咨询 / 订购" [ref=e69]:
+                    - generic [ref=e70]:
+                      - generic [ref=e71]: 
+                      - generic [ref=e72]: 咨询 / 订购
+                - link [ref=e73] [cursor=pointer]:
+                  - /url: /products
+                  - button " 返回列表" [ref=e74]:
+                    - generic [ref=e75]:
+                      - generic [ref=e76]: 
+                      - generic [ref=e77]: 返回列表
+                - button " 分享" [ref=e78] [cursor=pointer]:
+                  - generic [ref=e79]:
+                    - generic [ref=e80]: 
+                    - generic [ref=e81]: 分享
+              - paragraph [ref=e82]: 价格与库存以实际沟通为准，支持到园看苗与视频看样。
+            - generic [ref=e83]:
+              - generic [ref=e84]:
+                - generic [ref=e85]: 
+                - text: 63 次浏览
+              - generic [ref=e86]:
+                - generic [ref=e87]: 
+                - text: 上架于 2026-12-12
+        - generic [ref=e88]:
+          - heading " 品种详情" [level=2] [ref=e89]:
+            - generic [ref=e90]: 
+            - text: 品种详情
+          - paragraph [ref=e123]: 素心建兰花色清雅，唇瓣素净无斑，香气浓郁。适应性较强，适合家庭阳台养植，管理得当可一年多次开花。
+    - contentinfo [ref=e93]:
+      - generic [ref=e94]:
+        - generic [ref=e95]:
+          - generic [ref=e96]:
+            - generic [ref=e97]: 兰
+            - generic [ref=e98]: 蜀杨兰园
+          - paragraph [ref=e99]: 蜀中兰韵，一叶知春。专注国兰培育与兰文化传播，愿以一方兰园，静候知音。
+        - generic [ref=e100]:
+          - heading "快速导航" [level=3] [ref=e101]
+          - list [ref=e102]:
+            - listitem [ref=e103]:
+              - link "兰园故事" [ref=e104] [cursor=pointer]:
+                - /url: /about
+            - listitem [ref=e105]:
+              - link "兰花品种" [ref=e106] [cursor=pointer]:
+                - /url: /products
+            - listitem [ref=e107]:
+              - link "资讯动态" [ref=e108] [cursor=pointer]:
+                - /url: /news
+            - listitem [ref=e109]:
+              - link "联系我们" [ref=e110] [cursor=pointer]:
+                - /url: /contact
+        - generic [ref=e111]:
+          - heading "联系方式" [level=3] [ref=e112]
+          - list [ref=e113]:
+            - listitem [ref=e114]: 地址：四川省 · 蜀杨兰园
+            - listitem [ref=e115]: 电话：待补充
+            - listitem [ref=e116]: 邮箱：待补充
+      - generic [ref=e117]: © 2026 蜀杨兰园 · 保留所有权利
+  - generic [ref=e118]:
+    - button "Nuxt DevTools" [ref=e119] [cursor=pointer]
+    - dialog:
+      - generic: Nuxt DevTools
+      - paragraph: "Nuxt DevTools enables development features in your project. Install it with:"
+      - generic:
+        - code: npm i -D @nuxt/devtools@^4.3.0
+        - button "Copy command"
+      - generic:
+        - generic:
+          - button "Hide in this session"
+          - button "Disable entirely"
+        - button "Install Nuxt DevTools"
