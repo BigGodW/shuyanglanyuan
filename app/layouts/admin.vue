@@ -31,22 +31,25 @@ async function logout() {
 </script>
 
 <template>
-  <div class="min-h-screen bg-brand-50/40">
+  <div class="min-h-screen bg-brand-50/40 pb-safe">
     <!-- 移动端顶栏 -->
     <header
-      class="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-brand-100 bg-white px-4 md:hidden"
+      class="sticky top-0 z-30 border-b border-brand-100 bg-white px-4 pt-safe md:hidden"
     >
-      <div class="flex items-center gap-2">
-        <button
-          type="button"
-          class="flex h-9 w-9 items-center justify-center rounded-lg border border-brand-100"
-          @click="drawer = true"
-        >
-          <van-icon name="wap-nav" size="18" />
-        </button>
-        <span class="text-sm font-medium">蜀杨兰园 · 管理后台</span>
+      <div class="flex h-14 items-center justify-between">
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            class="tap-lg flex h-11 w-11 items-center justify-center rounded-lg border border-brand-100"
+            aria-label="打开后台菜单"
+            @click="drawer = true"
+          >
+            <van-icon name="wap-nav" size="20" />
+          </button>
+          <span class="text-sm font-medium">蜀杨兰园 · 管理后台</span>
+        </div>
+        <button type="button" class="tap-text text-xs text-brand-600" @click="logout">退出</button>
       </div>
-      <button type="button" class="text-xs text-brand-600" @click="logout">退出</button>
     </header>
 
     <div class="mx-auto flex max-w-7xl">
@@ -94,12 +97,12 @@ async function logout() {
         </div>
       </aside>
 
-      <main class="min-w-0 flex-1 px-4 py-5 md:px-8 md:py-8">
+      <main class="min-w-0 flex-1 px-4 py-4 md:px-8 md:py-8">
         <slot />
       </main>
     </div>
 
-    <van-popup v-model:show="drawer" position="left" class="h-full w-60 bg-white" teleport="body">
+    <van-popup v-model:show="drawer" position="left" class="h-full w-[72vw] max-w-60 bg-white" teleport="body">
       <div class="flex h-14 items-center border-b border-brand-100 px-4 text-sm font-medium">
         蜀杨兰园 · 后台
       </div>
@@ -112,14 +115,14 @@ async function logout() {
           v-for="item in navs"
           :key="item.to"
           :to="item.to"
-          class="flex items-center gap-3 rounded-lg px-3 py-3 text-sm"
+          class="flex min-h-[44px] items-center gap-3 rounded-lg px-3 py-3 text-sm"
           :class="isActive(item.to) ? 'bg-brand-50 font-medium text-brand-800' : 'text-brand-800/70'"
           @click="drawer = false"
         >
           <van-icon :name="item.icon" size="16" />
           {{ item.label }}
         </NuxtLink>
-        <NuxtLink to="/" class="flex items-center gap-3 rounded-lg px-3 py-3 text-sm text-brand-800/70">
+        <NuxtLink to="/" class="flex min-h-[44px] items-center gap-3 rounded-lg px-3 py-3 text-sm text-brand-800/70">
           <van-icon name="wap-home-o" size="16" />
           返回官网
         </NuxtLink>

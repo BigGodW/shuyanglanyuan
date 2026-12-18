@@ -1,5 +1,7 @@
 <script setup>
 const route = useRoute()
+const { settings } = useSiteSettings()
+const siteName = computed(() => settings.value?.siteName || '蜀杨兰园')
 const id = computed(() => String(route.params.id || ''))
 
 const { data, pending } = await useAsyncData(
@@ -18,7 +20,7 @@ const news = computed(() => data.value?.news || null)
 const related = computed(() => data.value?.related || [])
 
 useHead(() => ({
-  title: news.value ? `${news.value.title} · 蜀杨兰园` : '资讯详情 · 蜀杨兰园'
+  title: news.value ? `${news.value.title} · ${siteName.value}` : `资讯详情 · ${siteName.value}`
 }))
 
 function fmtDate(iso) {
@@ -36,61 +38,81 @@ function fmtDate(iso) {
 
     <div v-else-if="!news" class="mx-auto max-w-2xl px-4 py-20 text-center">
       <van-empty description="文章不存在或已下线" />
-      <NuxtLink to="/news" class="mt-4 inline-block text-sm text-brand-600 hover:underline">
+      <NuxtLink to="/news" class="tap-text mt-4 text-sm text-brand-600 hover:underline">
         返回资讯列表
       </NuxtLink>
     </div>
 
-    <article v-else class="mx-auto max-w-3xl px-4 py-8 md:px-6 md:py-12">
+    <article v-else class="relative mx-auto max-w-3xl px-4 py-6 md:px-6 md:py-12">
+      <!-- 装饰底纹 -->
+      <div class="decor-section pointer-events-none absolute inset-0 opacity-40" aria-hidden="true" />
+      <div class="pointer-events-none absolute inset-0 bg-cream/55" aria-hidden="true" />
+
       <!-- 面包屑 -->
-      <nav class="mb-4 text-xs text-brand-800/50">
-        <NuxtLink to="/" class="hover:underline">首页</NuxtLink>
+      <nav class="relative mb-4 flex items-center gap-1 text-xs text-brand-800/70">
+        <NuxtLink to="/" class="tap-expand hover:underline">首页</NuxtLink>
         <span class="mx-1">/</span>
-        <NuxtLink to="/news" class="hover:underline">资讯动态</NuxtLink>
+        <NuxtLink to="/news" class="tap-expand hover:underline">资讯动态</NuxtLink>
+        <span class="mx-1">/</span>
+        <span class="truncate text-brand-800/75">正文</span>
       </nav>
 
       <!-- 标题区 -->
-      <header class="border-b border-brand-100 pb-5">
-        <div v-if="news.category" class="mb-3">
-          <NuxtLink :to="`/news?category=${news.category.id}`">
-            <van-tag plain size="medium">{{ news.category.name }}</van-tag>
-          </NuxtLink>
-        </div>
-        <h1 class="text-xl font-semibold leading-snug text-brand-900 md:text-2xl">{{ news.title }}</h1>
-        <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-brand-800/50">
-          <span v-if="news.author">作者：{{ news.author }}</span>
-          <span>{{ fmtDate(news.published_at) }}</span>
-          <span class="flex items-center gap-1">
-            <van-icon name="eye-o" size="12" />
-            {{ news.view_count }} 浏览
-          </span>
+      <header class="ink-wash relative overflow-hidden rounded-2xl border border-brand-100 bg-white/70 px-4 py-5 md:px-8 md:py-8">
+        <OrchidDecor variant="leaves" tone="dark" class="pointer-events-none absolute -bottom-6 -right-4 h-32 w-24 opacity-[0.06]" />
+        <span class="seal pointer-events-none absolute right-6 top-5 hidden h-9 w-9 rotate-6 text-xs md:block">兰</span>
+
+        <div class="relative">
+          <div v-if="news.category" class="mb-3">
+            <NuxtLink :to="`/news?category=${news.category.id}`" class="card-tag-ink">
+              {{ news.category.name }}
+            </NuxtLink>
+          </div>
+          <h1 class="font-serif-cn text-xl font-semibold leading-snug text-brand-900 md:text-3xl">{{ news.title }}</h1>
+          <div class="ink-divider mt-4 w-16" />
+          <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-brand-800/70 md:text-xs">
+            <span v-if="news.author" class="flex items-center gap-1">
+              <van-icon name="manager-o" size="12" /> 作者：{{ news.author }}
+            </span>
+            <span class="flex items-center gap-1">
+              <van-icon name="clock-o" size="12" /> {{ fmtDate(news.published_at) }}
+            </span>
+            <span class="flex items-center gap-1">
+              <van-icon name="eye-o" size="12" />
+              {{ news.view_count }} 浏览
+            </span>
+          </div>
         </div>
       </header>
 
       <!-- 封面 -->
-      <div v-if="news.cover" class="mt-5 overflow-hidden rounded-2xl">
+      <div v-if="news.cover" class="relative mt-5 overflow-hidden rounded-2xl border border-brand-100">
         <img :src="news.cover" :alt="news.title" class="w-full object-cover" />
       </div>
 
       <!-- 正文 -->
-      <div class="news-body mt-6 text-[15px] leading-8 text-brand-900/90" v-html="news.content" />
+      <div class="relative mt-6 rounded-2xl border border-brand-100 bg-white/70 px-4 py-5 md:px-8 md:py-8">
+        <OrchidDecor variant="flower" tone="dark" class="pointer-events-none absolute -right-6 -top-8 hidden h-32 w-32 opacity-[0.05] lg:block" />
+        <div class="news-body relative font-serif-cn text-[15px] leading-8 text-brand-900/90" v-html="news.content" />
+      </div>
 
       <!-- 标签 -->
-      <div v-if="news.tags?.length" class="mt-8 flex flex-wrap items-center gap-2 border-t border-brand-100 pt-5">
-        <span class="text-xs text-brand-800/50">标签：</span>
+      <div v-if="news.tags?.length" class="relative mt-6 flex flex-wrap items-center gap-2 border-t border-brand-100 pt-5">
+        <span class="font-serif-cn text-xs tracking-[0.2em] text-gold-600">标签</span>
         <NuxtLink
           v-for="t in news.tags"
           :key="t.id"
           :to="`/news?tag=${t.id}`"
+          class="card-tag-gold"
         >
-          <van-tag plain type="primary">{{ t.name }}</van-tag>
+          {{ t.name }}
         </NuxtLink>
       </div>
 
       <!-- 相关内容 -->
-      <section v-if="related.length" class="mt-10">
-        <h2 class="mb-4 flex items-center gap-2 text-base font-semibold text-brand-900">
-          <van-icon name="flower-o" class="text-gold-500" />
+      <section v-if="related.length" class="relative mt-10">
+        <h2 class="mb-4 flex items-center gap-2 font-serif-cn text-base font-semibold text-brand-900">
+          <span class="h-4 w-px bg-gold-500" aria-hidden="true" />
           相关内容
         </h2>
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -98,7 +120,7 @@ function fmtDate(iso) {
             v-for="r in related"
             :key="r.id"
             :to="`/news/${r.id}`"
-            class="group flex gap-3 overflow-hidden rounded-xl border border-brand-100 bg-white p-3 transition hover:border-brand-300"
+            class="lift group flex gap-3 overflow-hidden rounded-xl border border-brand-100 bg-white p-3"
           >
             <div class="relative aspect-[4/3] w-28 shrink-0 overflow-hidden rounded-lg bg-brand-50">
               <img
@@ -109,15 +131,15 @@ function fmtDate(iso) {
                 loading="lazy"
               />
               <div v-else class="flex h-full items-center justify-center text-brand-300">
-                <van-icon name="photo-o" size="20" />
+                <OrchidDecor variant="branch" tone="dark" class="h-10 w-16 opacity-20" />
               </div>
             </div>
             <div class="min-w-0 flex-1">
               <h3 class="line-clamp-2 text-sm font-medium text-brand-900">{{ r.title }}</h3>
-              <p v-if="r.summary" class="mt-1 line-clamp-2 text-xs leading-relaxed text-brand-800/55">
+              <p v-if="r.summary" class="mt-1 line-clamp-2 text-xs leading-relaxed text-brand-800/74">
                 {{ r.summary }}
               </p>
-              <p class="mt-1 text-[11px] text-brand-800/40">
+              <p class="mt-1 text-xs text-brand-800/62">
                 {{ r.category?.name || '资讯' }} · {{ fmtDate(r.published_at) }}
               </p>
             </div>
@@ -125,8 +147,9 @@ function fmtDate(iso) {
         </div>
       </section>
 
-      <div class="mt-10 text-center">
-        <NuxtLink to="/news" class="text-sm text-brand-600 hover:underline">← 返回资讯列表</NuxtLink>
+      <div class="mt-10 flex flex-col items-center gap-3">
+        <NuxtLink to="/news" class="tap-text text-sm text-brand-600 hover:underline">← 返回资讯列表</NuxtLink>
+        <OrchidDecor variant="quote" text="兰生幽谷，不为无人而不芳。" class="text-center" />
       </div>
     </article>
   </div>

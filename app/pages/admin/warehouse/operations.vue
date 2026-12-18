@@ -147,8 +147,8 @@ await loadOverview()
             v-for="item in Object.entries(ACTION_LABEL)"
             :key="item[0]"
             type="button"
-            class="rounded-lg border px-3 py-1.5 text-xs transition"
-            :class="form.action === item[0] ? 'border-brand-600 bg-brand-600 text-white' : 'border-brand-100 text-brand-800/70 hover:bg-brand-50'"
+            class="btn-seal-chip px-3 py-1.5 text-xs"
+            :class="form.action === item[0] ? 'is-active' : ''"
             @click="form.action = item[0]; switchAction()"
           >
             {{ item[1] }}

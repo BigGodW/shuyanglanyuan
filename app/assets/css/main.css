@@ -1,43 +1,979 @@
 @import "tailwindcss";
 @import "vant/lib/index.css" layer(base);
 
+/* 主题色由 CSS 变量驱动；html[data-theme] 切换时整站换色。
+   变量名与 Tailwind @theme 对齐，保证 brand-* / gold-* / cream 工具类动态取色。 */
 @theme {
-  --color-brand-50: #f3f7f4;
-  --color-brand-100: #e2ece5;
-  --color-brand-200: #c3d8cb;
-  --color-brand-300: #9abfa9;
-  --color-brand-400: #6fa084;
-  --color-brand-500: #4f8364;
-  --color-brand-600: #3c6a50;
-  --color-brand-700: #315441;
-  --color-brand-800: #284436;
-  --color-brand-900: #1d342a;
-  --color-gold-400: #d8b877;
-  --color-gold-500: #c9a45c;
-  --color-gold-600: #ab8746;
-  --color-cream: #faf8f3;
+  --color-brand-50: var(--brand-50);
+  --color-brand-100: var(--brand-100);
+  --color-brand-200: var(--brand-200);
+  --color-brand-300: var(--brand-300);
+  --color-brand-400: var(--brand-400);
+  --color-brand-500: var(--brand-500);
+  --color-brand-600: var(--brand-600);
+  --color-brand-700: var(--brand-700);
+  --color-brand-800: var(--brand-800);
+  --color-brand-900: var(--brand-900);
+  --color-gold-400: var(--gold-400);
+  --color-gold-500: var(--gold-500);
+  --color-gold-600: var(--gold-600);
+  --color-cream: var(--cream);
 
   --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --font-serif: "Songti SC", "STSong", "SimSun", "Noto Serif SC", serif;
+
+  /* ===== 可读性字号标尺 =====
+     面向年长用户，整体放大一档：
+     xs 12→13px，sm 14→15px，base 16→17px，lg 18→19px，xl 20→21px
+     标题层级同步略微放大，保证视觉重量均衡 */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.5;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.7;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.8;
+  --text-lg: 1.1875rem;
+  --text-lg--line-height: 1.6;
+  --text-xl: 1.3125rem;
+  --text-xl--line-height: 1.45;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 1.4;
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: 1.3;
+  --text-4xl: 2.25rem;
+  --text-4xl--line-height: 1.25;
+}
+
+/* ===== 装饰背景图 =====
+   全部集中在 :root，用户后期只需替换 public/decor/ 下的同名文件即可全站生效。
+   建议尺寸：宽 1920px，WebP 或 JPG，单张控制在 200KB 内。 */
+:root {
+  --decor-hero: url('/decor/hero-ink.webp');
+  --decor-banner: url('/decor/banner-soft.webp');
+  --decor-section: url('/decor/section-orchid.webp');
+  --decor-footer: url('/decor/footer-ink.webp');
+  --decor-garden: url('/decor/garden-soft.webp');
+  --decor-card: url('/decor/card-leaf.webp');
+}
+
+/* 默认：空谷幽兰 */
+:root,
+html[data-theme="empty-valley"] {
+  --brand-50: #f3f7f4;
+  --brand-100: #e2ece5;
+  --brand-200: #c3d8cb;
+  --brand-300: #9abfa9;
+  --brand-400: #6fa084;
+  --brand-500: #4f8364;
+  --brand-600: #3c6a50;
+  --brand-700: #315441;
+  --brand-800: #284436;
+  --brand-900: #1d342a;
+  --gold-400: #d8b877;
+  --gold-500: #c9a45c;
+  --gold-600: #ab8746;
+  --cream: #faf8f3;
+}
+
+/* 墨韵兰香：水墨黑金 */
+html[data-theme="ink-fragrance"] {
+  --brand-50: #f4f3f0;
+  --brand-100: #e6e3dc;
+  --brand-200: #cbc5b6;
+  --brand-300: #a89f88;
+  --brand-400: #7d7461;
+  --brand-500: #595343;
+  --brand-600: #403c31;
+  --brand-700: #322f27;
+  --brand-800: #26241e;
+  --brand-900: #1a1915;
+  --gold-400: #d9b870;
+  --gold-500: #b08d4f;
+  --gold-600: #94713a;
+  --cream: #f5f2ea;
+}
+
+/* 素心雅集：暖米素雅 */
+html[data-theme="pure-heart"] {
+  --brand-50: #faf7f1;
+  --brand-100: #f0e9dd;
+  --brand-200: #dfd2bd;
+  --brand-300: #c7b298;
+  --brand-400: #a98e70;
+  --brand-500: #8a7157;
+  --brand-600: #6f5a44;
+  --brand-700: #5a4836;
+  --brand-800: #45382b;
+  --brand-900: #30271e;
+  --gold-400: #d9ab78;
+  --gold-500: #b98a5a;
+  --gold-600: #9b6f44;
+  --cream: #faf6ef;
 }
 
 :root {
-  --van-primary-color: #3c6a50;
-  --van-success-color: #4f8364;
+  --van-primary-color: var(--brand-600);
+  --van-success-color: var(--brand-500);
   --van-radius-md: 8px;
-  --van-font-size-md: 14px;
+  /* Vant 字号同步放大，与 Tailwind 标尺保持一致 */
+  --van-font-size-md: 15px;
+  --van-font-size-sm: 13px;
+  --van-font-size-lg: 16px;
+  --van-line-height-md: 22px;
+  --van-line-height-sm: 20px;
+  --van-cell-line-height: 26px;
+  --van-field-error-message-font-size: 13px;
+  --van-field-label-color: var(--brand-800);
+  --van-field-input-text-color: var(--brand-900);
+  --van-field-placeholder-text-color: color-mix(in srgb, var(--brand-800) 55%, transparent);
 }
 
 html {
   scroll-behavior: smooth;
+  /* 尊重浏览器「最小字号」设置：整体跟随用户偏好放大 */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* 锚点跳转时给 sticky 头部让位，避免标题被顶栏遮住 */
+  scroll-padding-top: 5.5rem;
 }
 
 body {
-  @apply bg-cream text-brand-900 font-sans antialiased;
+  @apply bg-cream text-base text-brand-900 font-sans antialiased;
   overflow-x: hidden;
+  /* 年长用户常需放大阅读，正文行高放宽 */
+  line-height: 1.8;
+}
+
+/* 兰花文化装饰 utilities
+   放入 components 层，保证 Tailwind 工具类（如 hidden/flex）可正常覆盖这些基础样式 */
+@layer components {
+  /* 衬线中文字体 */
+  .font-serif-cn {
+    font-family: var(--font-serif);
+  }
+
+  /* 竖排题字 */
+  .vertical-text {
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+    letter-spacing: 0.16em;
+  }
+
+  /* 印章样式 */
+  .seal {
+    @apply inline-flex items-center justify-center border-2 border-gold-500 text-gold-600;
+    font-family: var(--font-serif);
+    border-radius: 4px;
+  }
+
+  /* 实心印章（朱红） */
+  .seal-solid {
+    @apply inline-flex items-center justify-center text-cream;
+    background: #b3453a;
+    font-family: var(--font-serif);
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: 1rem;
+    line-height: 1;
+    border-radius: 4px;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+  }
+
+  /* 朱印轮廓（阳文） */
+  .seal-outline {
+    @apply inline-flex items-center justify-center border-2 text-gold-500;
+    font-family: var(--font-serif);
+    border-radius: 4px;
+    box-shadow: inset 0 0 0 1px rgba(201, 164, 92, 0.25);
+  }
+
+  /* 宣纸纹理背景 */
+  .paper-texture {
+    background-image: radial-gradient(circle at 20% 30%, rgba(120, 100, 70, 0.03) 0%, transparent 40%),
+      radial-gradient(circle at 80% 70%, rgba(120, 100, 70, 0.03) 0%, transparent 40%);
+  }
+
+  /* 宣纸质感：叠加细微纤维纹理 */
+  .paper-grain {
+    background-image: repeating-linear-gradient(
+        90deg,
+        rgba(120, 100, 70, 0.025) 0px,
+        rgba(120, 100, 70, 0.025) 1px,
+        transparent 1px,
+        transparent 3px
+      ),
+      repeating-linear-gradient(0deg, rgba(120, 100, 70, 0.02) 0px, rgba(120, 100, 70, 0.02) 1px, transparent 1px, transparent 4px);
+  }
+
+  /* 水墨晕染：淡墨渐层，用于卡片/区块背景 */
+  .ink-wash {
+    background-image: radial-gradient(ellipse at 20% 20%, rgba(63, 106, 80, 0.07) 0%, transparent 55%),
+      radial-gradient(ellipse at 85% 75%, rgba(171, 135, 70, 0.06) 0%, transparent 50%);
+  }
+
+  /* 水墨渐变卡片（深色） */
+  .ink-deep {
+    background-image: linear-gradient(160deg, rgba(29, 52, 42, 0.96) 0%, rgba(23, 42, 34, 0.98) 55%, rgba(18, 33, 27, 1) 100%);
+  }
+
+  /* 墨线分隔：带渐隐的两端 */
+  .ink-divider {
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold-500) 20%, var(--gold-500) 80%, transparent);
+    opacity: 0.55;
+  }
+
+  /* 兰草剪影（背景装饰，纯 CSS 渐层） */
+  .leaf-shadow {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cpath d='M100 200C60 140 40 80 70 20c50 30 70 100 30 180z' fill='%23000' opacity='0.05'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right bottom;
+    background-size: 220px 220px;
+  }
+
+  /* 诗意引用块 */
+  .poetry-quote {
+    @apply relative border-l-2 pl-5 leading-loose text-brand-800/70;
+    font-family: var(--font-serif);
+    border-left-color: var(--gold-500);
+  }
+
+  /* 卡片悬浮时微微上浮并显影 */
+  .lift {
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+  }
+  .lift:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 40px -22px rgba(29, 52, 42, 0.45);
+  }
+
+  /* ===== 按钮体系 =====
+     墨底金线（主）/ 宣纸留白（次）/ 朱砂印红（危险）
+     统一 6px 圆角、字距 0.08em，hover 微微提亮，按下内陷 */
+
+  /* 主按钮：深墨渐层 + 金色细描边 */
+  .btn-ink {
+    @apply relative inline-flex items-center justify-center gap-1.5 rounded-md border px-4 py-2 text-sm font-medium transition-all duration-200;
+    color: var(--cream);
+    background-image: linear-gradient(165deg, var(--brand-700) 0%, var(--brand-900) 100%);
+    border-color: color-mix(in srgb, var(--gold-500) 55%, transparent);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 6px 16px -10px rgba(29, 52, 42, 0.7);
+    letter-spacing: 0.08em;
+  }
+  .btn-ink:hover {
+    background-image: linear-gradient(165deg, var(--brand-600) 0%, var(--brand-800) 100%);
+    border-color: var(--gold-400);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 10px 22px -12px rgba(29, 52, 42, 0.8);
+    transform: translateY(-1px);
+  }
+  .btn-ink:active {
+    transform: translateY(0);
+    box-shadow: inset 0 2px 6px -2px rgba(0, 0, 0, 0.4);
+  }
+  .btn-ink:disabled,
+  .btn-ink[aria-disabled='true'] {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  /* 次按钮：宣纸白底 + 墨色细边 */
+  .btn-paper {
+    @apply relative inline-flex items-center justify-center gap-1.5 rounded-md border px-4 py-2 text-sm font-medium transition-all duration-200;
+    color: var(--brand-800);
+    background-color: rgba(255, 255, 255, 0.92);
+    border-color: var(--brand-200);
+    box-shadow: 0 4px 12px -10px rgba(29, 52, 42, 0.6);
+    letter-spacing: 0.08em;
+  }
+  .btn-paper:hover {
+    color: var(--brand-900);
+    background-color: #fff;
+    border-color: var(--brand-400);
+    box-shadow: 0 8px 18px -12px rgba(29, 52, 42, 0.7);
+    transform: translateY(-1px);
+  }
+  .btn-paper:active {
+    transform: translateY(0);
+    box-shadow: inset 0 2px 5px -2px rgba(29, 52, 42, 0.28);
+  }
+  .btn-paper:disabled,
+  .btn-paper[aria-disabled='true'] {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  /* 危险按钮：朱砂印红 */
+  .btn-seal {
+    @apply relative inline-flex items-center justify-center gap-1.5 rounded-md border px-4 py-2 text-sm font-medium transition-all duration-200;
+    color: #fff;
+    background-image: linear-gradient(165deg, #b3453a 0%, #96362d 100%);
+    border-color: rgba(255, 255, 255, 0.22);
+    box-shadow: 0 6px 16px -10px rgba(150, 54, 45, 0.9);
+    letter-spacing: 0.08em;
+  }
+  .btn-seal:hover {
+    background-image: linear-gradient(165deg, #c05145 0%, #a63d33 100%);
+    transform: translateY(-1px);
+  }
+  .btn-seal:active {
+    transform: translateY(0);
+    box-shadow: inset 0 2px 6px -2px rgba(0, 0, 0, 0.35);
+  }
+
+  /* 幽灵按钮：仅文字，hover 时浮出淡墨底 */
+  .btn-ghost {
+    @apply relative inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-sm transition-all duration-200;
+    color: var(--brand-700);
+    letter-spacing: 0.06em;
+  }
+  .btn-ghost:hover {
+    color: var(--brand-900);
+    background-color: color-mix(in srgb, var(--brand-100) 70%, transparent);
+  }
+
+  /* 筛选标签：印章式小方章，选中为墨底金字 */
+  .btn-seal-chip {
+    @apply relative inline-flex items-center gap-1 rounded-md border px-3.5 py-1.5 text-sm transition-all duration-200;
+    color: var(--brand-800);
+    background-color: color-mix(in srgb, var(--brand-100) 45%, transparent);
+    border-color: transparent;
+    letter-spacing: 0.06em;
+  }
+  .btn-seal-chip:hover {
+    color: var(--brand-900);
+    border-color: color-mix(in srgb, var(--gold-500) 70%, transparent);
+    background-color: color-mix(in srgb, var(--brand-100) 75%, transparent);
+  }
+  .btn-seal-chip.is-active {
+    color: var(--cream);
+    background-image: linear-gradient(165deg, var(--brand-700) 0%, var(--brand-900) 100%);
+    border-color: color-mix(in srgb, var(--gold-500) 60%, transparent);
+    box-shadow: 0 6px 14px -9px rgba(29, 52, 42, 0.85);
+  }
+  .btn-seal-chip.is-active:hover {
+    background-image: linear-gradient(165deg, var(--brand-600) 0%, var(--brand-800) 100%);
+    color: var(--cream);
+  }
+
+  /* 金色系小标签（花型等次级筛选） */
+  .btn-gold-chip {
+    @apply relative inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs transition-all duration-200;
+    color: var(--brand-800);
+    background-color: color-mix(in srgb, var(--brand-100) 40%, transparent);
+    border-color: transparent;
+  }
+  .btn-gold-chip:hover {
+    border-color: color-mix(in srgb, var(--gold-500) 70%, transparent);
+    color: var(--brand-900);
+    background-color: color-mix(in srgb, var(--brand-100) 70%, transparent);
+  }
+  .btn-gold-chip.is-active {
+    color: var(--brand-900);
+    background-image: linear-gradient(165deg, var(--gold-400) 0%, var(--gold-600) 100%);
+    border-color: color-mix(in srgb, var(--gold-600) 70%, transparent);
+    box-shadow: 0 5px 12px -8px rgba(171, 135, 70, 0.9);
+  }
+  .btn-gold-chip.is-active:hover {
+    background-image: linear-gradient(165deg, var(--gold-400) 0%, var(--gold-500) 100%);
+  }
+
+  /* 深色背景上的按钮（首页深色 hero 区） */
+  .btn-on-dark {
+    @apply relative inline-flex items-center justify-center gap-1.5 rounded-md border px-7 py-2.5 text-sm font-medium transition-all duration-200;
+    letter-spacing: 0.08em;
+  }
+  .btn-on-dark-gold {
+    color: var(--brand-900);
+    background-image: linear-gradient(165deg, var(--gold-400) 0%, var(--gold-600) 100%);
+    border-color: color-mix(in srgb, var(--gold-400) 80%, transparent);
+    box-shadow: 0 8px 20px -12px rgba(0, 0, 0, 0.8);
+  }
+  .btn-on-dark-gold:hover {
+    background-image: linear-gradient(165deg, var(--gold-400) 0%, var(--gold-500) 100%);
+    transform: translateY(-1px);
+  }
+  .btn-on-dark-line {
+    color: var(--cream);
+    background-color: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.28);
+  }
+  .btn-on-dark-line:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+    border-color: var(--gold-400);
+    color: var(--cream);
+    transform: translateY(-1px);
+  }
+
+  /* ===== 卡片标签体系 =====
+     沿用方章语言：题签（墨底金字）/ 闲章（淡墨底金字） */
+
+  /* 图片左上角的兰种题签：墨底金字，像贴在画上的一枚签条 */
+  .card-tag-ink {
+    @apply inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs tracking-wider transition-all duration-200;
+    font-family: var(--font-serif);
+    color: var(--cream);
+    background-image: linear-gradient(165deg, var(--brand-700) 0%, var(--brand-900) 100%);
+    border-color: color-mix(in srgb, var(--gold-500) 55%, transparent);
+    box-shadow: 0 4px 10px -6px rgba(29, 52, 42, 0.9);
+  }
+  /* 作为链接时补足点击热区 */
+  a.card-tag-ink {
+    min-height: 34px;
+  }
+
+  /* 图片右上角的库存标记：宣纸淡底 + 墨字 */
+  .card-tag-paper {
+    @apply inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs transition-all duration-200;
+    color: var(--brand-800);
+    background-color: rgba(250, 248, 243, 0.92);
+    border-color: var(--brand-200);
+    backdrop-filter: blur(2px);
+  }
+  .card-tag-paper.is-out {
+    color: #a63d33;
+    border-color: rgba(179, 69, 58, 0.4);
+    background-color: rgba(250, 248, 243, 0.94);
+  }
+
+  /* 卡片右下角的花型闲章：金边小方章 */
+  .card-tag-gold {
+    @apply inline-flex items-center rounded-md border px-2 py-0.5 text-xs tracking-wider transition-all duration-200;
+    font-family: var(--font-serif);
+    color: var(--gold-600);
+    border-color: color-mix(in srgb, var(--gold-500) 55%, transparent);
+    background-color: color-mix(in srgb, var(--gold-400) 12%, transparent);
+  }
+  .card-tag-gold:hover {
+    color: var(--brand-900);
+    border-color: var(--gold-500);
+    background-color: color-mix(in srgb, var(--gold-400) 24%, transparent);
+  }
+  /* 作为链接时补足点击热区 */
+  a.card-tag-gold {
+    min-height: 32px;
+  }
+
+  /* 价格：衬线体 + 金色，微弱底衬 */
+  .card-price {
+    @apply inline-flex items-baseline gap-1 rounded-md px-2 py-0.5 font-medium;
+    font-family: var(--font-serif);
+    color: var(--gold-600);
+    background-color: color-mix(in srgb, var(--gold-400) 12%, transparent);
+    letter-spacing: 0.06em;
+    /* 中文价格词不允许被拆成两行 */
+    white-space: nowrap;
+  }
+
+  /* ===== 装饰背景图 =====
+     统一使用 --decor-* 变量，替换 public/decor/ 下同名文件即可全站换图。
+     每个类自带蒙版，保证叠加文字始终清晰可读。 */
+
+  /* 首页主视觉：深墨底 + 兰花水墨 */
+  .decor-hero {
+    background-image: var(--decor-hero);
+    background-position: center right;
+    background-size: cover;
+    background-repeat: no-repeat;
+  }
+
+  /* 内页顶部横幅：浅色宣纸底图，右侧留白放标题 */
+  .decor-banner {
+    background-image: var(--decor-banner);
+    background-position: right center;
+    background-size: auto 100%;
+    background-repeat: no-repeat;
+  }
+
+  /* 内容区块底纹：极淡，不干扰正文 */
+  .decor-section {
+    background-image: var(--decor-section);
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+  }
+
+  /* 深色页脚底纹 */
+  .decor-footer {
+    background-image: var(--decor-footer);
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+  }
+
+  /* 登录 / 表单页背景：兰园景致 */
+  .decor-garden {
+    background-image: var(--decor-garden);
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+  }
+
+  /* 卡片与列表底纹：极淡横向兰叶 */
+  .decor-card {
+    background-image: var(--decor-card);
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+  }
+
+  /* 背景图上的可读性蒙版：白底页面用 */
+  .decor-mask-light {
+    background-image: linear-gradient(
+      to right,
+      rgba(250, 248, 243, 0.94) 0%,
+      rgba(250, 248, 243, 0.86) 45%,
+      rgba(250, 248, 243, 0.55) 100%
+    );
+  }
+
+  /* 背景图上的可读性蒙版：深色页面用 */
+  .decor-mask-dark {
+    background-image: linear-gradient(
+      to bottom,
+      rgba(20, 30, 24, 0.72) 0%,
+      rgba(20, 30, 24, 0.55) 45%,
+      rgba(20, 30, 24, 0.85) 100%
+    );
+  }
+
+  /* ===== 可读性辅助 =====
+
+  /* 正文：提高对比度（年长用户阅读更吃力） */
+  .text-readable {
+    color: color-mix(in srgb, var(--brand-900) 88%, transparent);
+    line-height: 1.85;
+  }
+
+  /* 次要文字：原 /55 /45 提升到 /72 /65 级别 */
+  .text-muted-strong {
+    color: color-mix(in srgb, var(--brand-800) 72%, transparent);
+  }
+
+  /* 最小可点击热区：44px（移动端可点击区域建议值） */
+  .tap-lg {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* 文字链接补足热区：年长用户点击精度低，热区需更大 */
+  .tap-text {
+    @apply inline-flex items-center;
+    min-height: 40px;
+    padding-block: 6px;
+  }
+
+  /* 面包屑等紧凑区域的链接：用伪元素扩大热区但不改变布局 */
+  .tap-expand {
+    position: relative;
+  }
+  .tap-expand::after {
+    position: absolute;
+    inset: -10px -6px;
+    content: '';
+  }
+
+  /* 键盘焦点：加粗描边，方便键盘与视力不佳者定位 */
+  .focus-ring:focus-visible,
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 3px solid var(--gold-500);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+/* 兰叶轻摆动效 */
+@keyframes orchid-sway {
+  0%,
+  100% {
+    transform: rotate(0deg) translateY(0);
+  }
+  50% {
+    transform: rotate(1.6deg) translateY(-6px);
+  }
+}
+.animate-sway {
+  animation: orchid-sway 9s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+.animate-sway-slow {
+  animation: orchid-sway 13s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+/* 墨迹晕开入场 */
+@keyframes ink-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+.animate-ink {
+  animation: ink-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.animate-ink-1 { animation-delay: 0.05s; }
+.animate-ink-2 { animation-delay: 0.15s; }
+.animate-ink-3 { animation-delay: 0.25s; }
+.animate-ink-4 { animation-delay: 0.35s; }
+
+/* 右端滑动提示：轻微左右轻推，暗示可继续横向滚动 */
+@keyframes nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(3px);
+  }
+}
+
+/* 提示隐藏时暂停动画，避免不可见的元素持续重绘 */
+.hint-idle {
+  animation-play-state: paused !important;
+}
+
+/* 移动端：装饰元素降噪，避免信息拥挤 */
+@media (max-width: 767px) {
+  .paper-grain {
+    background-image: repeating-linear-gradient(90deg, rgba(120, 100, 70, 0.02) 0px, rgba(120, 100, 70, 0.02) 1px, transparent 1px, transparent 3px);
+  }
+  .lift:hover {
+    transform: none;
+  }
+}
+
+/* 尊重用户的减少动效偏好 */
+@media (prefers-reduced-motion: reduce) {
+  .animate-sway,
+  .animate-sway-slow,
+  .animate-ink {
+    animation: none;
+  }
+  .lift {
+    transition: none;
+  }
 }
 
 /* 移动端 Vant 组件在 PC 上的最大宽度收敛，避免卡片被拉得过宽 */
 .van-cell-group--inset,
 .van-form .van-cell-group {
   @apply md:mx-0;
+}
+
+/* ===== Vant 按钮全局改造 =====
+   Vant 样式被导入到 base 层，此处放在 components 层可稳定覆盖，
+   全站 100+ 处 van-button 一次性生效：墨底金线 / 宣纸留白 / 朱砂印红 */
+@layer components {
+  .van-button {
+    border-radius: 6px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+
+  /* 主按钮：墨底金线 */
+  .van-button--primary {
+    color: var(--cream);
+    background-color: var(--brand-700);
+    background-image: linear-gradient(165deg, var(--brand-700) 0%, var(--brand-900) 100%);
+    border-color: color-mix(in srgb, var(--gold-500) 55%, transparent);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 6px 16px -10px rgba(29, 52, 42, 0.7);
+  }
+  .van-button--primary:hover {
+    color: var(--cream);
+    background-image: linear-gradient(165deg, var(--brand-600) 0%, var(--brand-800) 100%);
+    border-color: var(--gold-400);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 10px 22px -12px rgba(29, 52, 42, 0.8);
+    transform: translateY(-1px);
+  }
+  .van-button--primary:active {
+    transform: translateY(0);
+    box-shadow: inset 0 2px 6px -2px rgba(0, 0, 0, 0.4);
+  }
+
+  /* 次级按钮：宣纸留白 */
+  .van-button--default {
+    color: var(--brand-800);
+    background-color: rgba(255, 255, 255, 0.92);
+    border-color: var(--brand-200);
+    box-shadow: 0 4px 12px -10px rgba(29, 52, 42, 0.6);
+  }
+  .van-button--default:hover {
+    color: var(--brand-900);
+    background-color: #fff;
+    border-color: var(--brand-400);
+    box-shadow: 0 8px 18px -12px rgba(29, 52, 42, 0.7);
+    transform: translateY(-1px);
+  }
+  .van-button--default:active {
+    transform: translateY(0);
+    box-shadow: inset 0 2px 5px -2px rgba(29, 52, 42, 0.28);
+  }
+
+  /* 描边按钮：透明底 + 墨边墨字 */
+  .van-button--plain {
+    background-color: transparent;
+    border-color: var(--brand-200);
+    color: var(--brand-700);
+  }
+  .van-button--plain:hover {
+    background-color: color-mix(in srgb, var(--brand-50) 80%, transparent);
+    border-color: var(--brand-400);
+    color: var(--brand-900);
+  }
+  .van-button--plain.van-button--primary {
+    color: var(--brand-700);
+    border-color: var(--brand-300);
+    background-color: transparent;
+  }
+  .van-button--plain.van-button--primary:hover {
+    color: var(--brand-900);
+    border-color: var(--gold-500);
+    background-color: color-mix(in srgb, var(--brand-50) 80%, transparent);
+  }
+
+  /* 危险按钮：朱砂印红 */
+  .van-button--danger {
+    color: #fff;
+    background-color: #a63d33;
+    background-image: linear-gradient(165deg, #b3453a 0%, #96362d 100%);
+    border-color: rgba(255, 255, 255, 0.22);
+    box-shadow: 0 6px 16px -10px rgba(150, 54, 45, 0.9);
+  }
+  .van-button--danger:hover {
+    color: #fff;
+    background-image: linear-gradient(165deg, #c05145 0%, #a63d33 100%);
+    transform: translateY(-1px);
+  }
+  .van-button--plain.van-button--danger {
+    color: #b3453a;
+    background-color: transparent;
+    border-color: rgba(179, 69, 58, 0.45);
+  }
+  .van-button--plain.van-button--danger:hover {
+    color: #96362d;
+    background-color: rgba(179, 69, 58, 0.08);
+    border-color: #b3453a;
+  }
+
+  /* 加载态与禁用态 */
+  .van-button--loading,
+  .van-button--disabled {
+    opacity: 0.6;
+    transform: none !important;
+  }
+}
+
+/* 横向滚动容器：隐藏滚动条但保留滚动能力 */
+.scrollbar-hide {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* 鼠标拖动横向滚动时禁止选中文字，避免拖动过程中出现高亮 */
+.scrollbar-hide.is-dragging {
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grabbing;
+}
+
+/* 仅在具备精确指针的设备（鼠标）上提示可拖动，触摸设备保持默认行为 */
+@media (hover: hover) and (pointer: fine) {
+  .scrollbar-hide.drag-hint {
+    cursor: grab;
+  }
+  .scrollbar-hide.drag-hint:active {
+    cursor: grabbing;
+  }
+}
+
+/* ============================================================
+   移动端适配层（移动优先，PC 端保持既有版式）
+   主要用户来自手机端，这里集中处理：
+   1. iOS Safari 聚焦输入框时自动放大（字号 < 16px 会触发）
+   2. 刘海屏 / 底部小黑条安全区
+   3. 移动端点击热区补足到 44px
+   4. 底部固定导航栏
+   ============================================================ */
+
+/* ===== 安全区工具类 =====
+   viewport-fit=cover 已开启（见 nuxt.config.js），可安全读取 env() */
+@layer utilities {
+  .pt-safe {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .pl-safe {
+    padding-left: env(safe-area-inset-left, 0px);
+  }
+  .pr-safe {
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+  /* 底部固定栏高度：内容高 56px + 安全区 */
+  .h-tabbar {
+    height: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* ===== iOS 输入框聚焦缩放修复 =====
+   Safari 在字号小于 16px 时会自动放大页面且不缩回，
+   因此移动端强制输入类元素使用 16px 字号。 */
+@media (max-width: 767px) {
+  input,
+  textarea,
+  select,
+  .van-field__control,
+  .van-search__content,
+  .van-stepper__input {
+    font-size: 16px !important;
+  }
+}
+
+/* ===== 移动端点击热区 =====
+   年长用户与手机端普遍存在点击精度问题，
+   移动端统一把可点元素补足到 44px 触控建议值。 */
+@media (max-width: 767px) {
+  /* 窄屏下标题占满整幅宽度，横向蒙版会让右侧文字对比度下降，
+     改用纵向蒙版，保证整行文字都清晰可读 */
+  .decor-mask-light {
+    background-image: linear-gradient(
+      to bottom,
+      rgba(250, 248, 243, 0.95) 0%,
+      rgba(250, 248, 243, 0.88) 55%,
+      rgba(250, 248, 243, 0.78) 100%
+    );
+  }
+
+  /* 筛选标签（兰种 / 花型）纵向留白加大 */
+  .btn-seal-chip,
+  .btn-gold-chip {
+    padding-block: 0.625rem;
+  }
+
+  /* 原生按钮统一保证最小触控高度 */
+  .van-button {
+    min-height: 44px;
+  }
+  .van-button--small {
+    min-height: 36px;
+  }
+  /* 搜索按钮：与移动端输入框等高，方便单手点击 */
+  .btn-match-input {
+    height: 44px;
+    min-height: 44px;
+  }
+  /* 分页按钮：移动端加大，避免误触相邻页码 */
+  .btn-page {
+    height: 44px;
+    min-height: 44px;
+    padding-inline: 1.25rem;
+  }
+  /* 按钮内文字不因高度变化被压扁 */
+  .van-button__text {
+    line-height: 1.2;
+  }
+
+  /* 表单控件：输入框 / 单元格行高加大，便于单手输入 */
+  .van-field {
+    min-height: 3rem;
+    padding-block: 0.5rem;
+  }
+  .van-cell {
+    min-height: 3rem;
+  }
+  .van-cell__title {
+    line-height: 1.6;
+  }
+
+  /* 标签页加大触控高度 */
+  .van-tab {
+    padding: 0.75rem 0.5rem;
+  }
+}
+
+/* ===== 底部固定导航栏 =====
+   仅移动端显示（组件自身以 md:hidden 控制显示），
+   此处负责配色、毛玻璃与选中态。 */
+.mobile-tabbar {
+  @apply fixed bottom-0 left-0 right-0 z-40 border-t border-brand-100 bg-cream/95 backdrop-blur;
+  box-shadow: 0 -6px 24px -18px rgba(29, 52, 42, 0.5);
+}
+
+.mobile-tabbar__item {
+  @apply relative flex flex-1 flex-col items-center justify-center gap-0.5 text-[11px];
+  color: var(--brand-800);
+  opacity: 0.7;
+  transition: opacity 0.2s ease, color 0.2s ease;
+  /* 保证图标与文字整体有足够触控高度 */
+  min-height: 3.5rem;
+}
+
+.mobile-tabbar__item.is-active {
+  color: var(--brand-700);
+  opacity: 1;
+  font-weight: 500;
+}
+
+/* 图标统一加一层圆底，选中时填充，让当前页一眼可辨 */
+.mobile-tabbar__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 26px;
+  border-radius: 9999px;
+  font-size: 21px;
+  transition: background-color 0.2s ease;
+}
+
+.mobile-tabbar__item.is-active .mobile-tabbar__icon {
+  background-color: color-mix(in srgb, var(--brand-100) 85%, transparent);
+}
+
+.mobile-tabbar__label {
+  line-height: 1.2;
+}
+
+/* 选中态上方的小金线 */
+.mobile-tabbar__item.is-active::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 26px;
+  height: 3px;
+  margin-left: -13px;
+  background: var(--gold-500);
+  border-radius: 0 0 3px 3px;
+}
+
+/* 页面内容为底部导航栏让出空间（PC 端不受影响） */
+@media (max-width: 767px) {
+  .has-mobile-tabbar {
+    padding-bottom: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* 尊重用户的减少动效偏好 */
+@media (prefers-reduced-motion: reduce) {
+  .mobile-tabbar__item {
+    transition: none;
+  }
 }

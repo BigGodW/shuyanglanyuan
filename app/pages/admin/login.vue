@@ -26,8 +26,12 @@ async function onSubmit() {
 </script>
 
 <template>
-  <div class="flex min-h-screen items-center justify-center bg-brand-900 px-4">
-    <div class="w-full max-w-sm rounded-2xl bg-cream p-6 shadow-xl md:p-8">
+  <div class="relative flex min-h-screen items-center justify-center bg-brand-900 px-4">
+    <!-- 装饰底图：public/decor/footer-ink.webp（可自行替换） -->
+    <div class="decor-footer absolute inset-0 opacity-90" aria-hidden="true" />
+    <div class="absolute inset-0 bg-brand-900/60" aria-hidden="true" />
+
+    <div class="relative w-full max-w-sm rounded-2xl bg-cream p-6 shadow-xl md:p-8">
       <div class="flex items-center gap-3">
         <span class="flex h-10 w-10 items-center justify-center rounded-full bg-brand-700 text-sm text-cream">
           兰

@@ -1,5 +1,7 @@
 <script setup>
 const route = useRoute()
+const { settings } = useSiteSettings()
+const siteName = computed(() => settings.value?.siteName || '蜀杨兰园')
 const id = computed(() => String(route.params.id || ''))
 
 const { data, pending } = await useAsyncData(
@@ -21,7 +23,7 @@ const activeIndex = ref(0)
 const swipeRef = ref(null)
 
 useHead(() => ({
-  title: orchid.value ? `${orchid.value.name} · 兰花品种 · 蜀杨兰园` : '品种详情 · 蜀杨兰园'
+  title: orchid.value ? `${orchid.value.name} · 兰花品种 · ${siteName.value}` : `品种详情 · ${siteName.value}`
 }))
 
 watch(orchid, (v) => {
@@ -31,8 +33,8 @@ watch(orchid, (v) => {
 const images = computed(() => orchid.value?.images || [])
 
 const { share, refresh: refreshShare } = useShare(() => ({
-  title: orchid.value ? `${orchid.value.name} · 蜀杨兰园兰花品种` : '兰花品种 · 蜀杨兰园',
-  desc: orchid.value?.summary || '按兰种与花型浏览蜀杨兰园的兰花品种。',
+  title: orchid.value ? `${orchid.value.name} · ${siteName.value}兰花品种` : `兰花品种 · ${siteName.value}`,
+  desc: orchid.value?.summary || `按兰种与花型浏览${siteName.value}的兰花品种。`,
   image: orchid.value?.cover || '',
   url: import.meta.client ? window.location.href.split('#')[0] : ''
 }))
@@ -69,22 +71,26 @@ function goImage(i) {
 
     <div v-else-if="!orchid" class="mx-auto max-w-2xl px-4 py-20 text-center">
       <van-empty description="品种不存在或已下架" />
-      <NuxtLink to="/products" class="mt-4 inline-block text-sm text-brand-600 hover:underline">
+      <NuxtLink to="/products" class="tap-text mt-4 text-sm text-brand-600 hover:underline">
         返回兰花品种列表
       </NuxtLink>
     </div>
 
-    <div v-else class="mx-auto max-w-6xl px-4 pb-12 pt-4 md:px-6 md:py-10">
+    <div v-else class="relative mx-auto max-w-6xl px-4 pb-12 pt-4 md:px-6 md:py-10">
+      <!-- 装饰底纹 -->
+      <div class="decor-section pointer-events-none absolute inset-0 opacity-40" aria-hidden="true" />
+      <div class="pointer-events-none absolute inset-0 bg-cream/55" aria-hidden="true" />
+
       <!-- 面包屑 -->
-      <nav class="mb-4 flex min-w-0 items-center text-[11px] text-brand-800/50 md:mb-5 md:text-xs">
-        <NuxtLink to="/" class="shrink-0 hover:underline">首页</NuxtLink>
+      <nav class="relative mb-4 flex min-w-0 items-center text-xs text-brand-800/70 md:mb-5 md:text-xs">
+        <NuxtLink to="/" class="tap-expand shrink-0 hover:underline">首页</NuxtLink>
         <span class="mx-1 shrink-0">/</span>
-        <NuxtLink to="/products" class="shrink-0 hover:underline">兰花品种</NuxtLink>
+        <NuxtLink to="/products" class="tap-expand shrink-0 hover:underline">兰花品种</NuxtLink>
         <span class="mx-1 shrink-0">/</span>
         <span class="truncate text-brand-800/80">{{ orchid.name }}</span>
       </nav>
 
-      <div class="grid gap-6 md:grid-cols-2 md:gap-10">
+      <div class="relative grid gap-6 md:grid-cols-2 md:gap-10">
         <!-- 商品式图库 -->
         <div class="min-w-0">
           <div
@@ -105,11 +111,11 @@ function goImage(i) {
               </van-swipe-item>
             </van-swipe>
             <div v-else class="flex h-full items-center justify-center text-brand-300">
-              <van-icon name="flower-o" class="text-5xl md:text-6xl" />
+              <OrchidDecor variant="flower" tone="dark" class="h-20 w-20 opacity-20" />
             </div>
             <span
               v-if="images.length > 1"
-              class="absolute bottom-3 right-3 rounded-full bg-brand-900/55 px-2.5 py-1 text-[11px] text-white"
+              class="absolute bottom-3 right-3 rounded-full bg-brand-900/55 px-2.5 py-1 text-xs text-white"
             >
               {{ activeIndex + 1 }} / {{ images.length }}
             </span>
@@ -132,51 +138,52 @@ function goImage(i) {
         <!-- 商品信息 -->
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-2">
-            <NuxtLink v-if="orchid.category" :to="`/products?category=${orchid.category.id}`">
-              <van-tag plain size="medium">{{ orchid.category.name }}</van-tag>
+            <NuxtLink v-if="orchid.category" :to="`/products?category=${orchid.category.id}`" class="card-tag-ink">
+              {{ orchid.category.name }}
             </NuxtLink>
-            <NuxtLink v-if="orchid.type" :to="`/products?type=${orchid.type.id}`">
-              <van-tag plain type="primary" size="medium">{{ orchid.type.name }}</van-tag>
+            <NuxtLink v-if="orchid.type" :to="`/products?type=${orchid.type.id}`" class="card-tag-gold">
+              {{ orchid.type.name }}
             </NuxtLink>
           </div>
 
-          <h1 class="mt-3 text-xl font-semibold leading-snug text-brand-900 md:text-3xl">{{ orchid.name }}</h1>
-          <p v-if="orchid.summary" class="mt-2 text-sm leading-relaxed text-brand-800/70">
+          <h1 class="mt-3 font-serif-cn text-xl font-semibold leading-snug text-brand-900 md:text-3xl">{{ orchid.name }}</h1>
+          <p v-if="orchid.summary" class="mt-3 text-sm leading-relaxed text-brand-800/70">
             {{ orchid.summary }}
           </p>
 
-          <div class="mt-4 rounded-2xl border border-brand-100 bg-white p-4 md:mt-5 md:p-5">
-            <div class="flex items-end justify-between gap-3">
+          <div class="ink-wash relative mt-4 overflow-hidden rounded-2xl border border-brand-100 bg-white p-4 md:mt-5 md:p-5">
+            <OrchidDecor variant="flower" tone="dark" class="pointer-events-none absolute -right-4 -top-6 h-28 w-28 opacity-[0.05]" />
+            <div class="relative flex flex-col items-start gap-2 md:flex-row md:items-end md:justify-between md:gap-3">
               <div class="min-w-0">
-                <p class="text-xs text-brand-800/50">参考价格</p>
-                <p class="mt-1 truncate text-xl font-semibold text-gold-600 md:text-2xl">{{ priceLabel() }}</p>
+                <p class="text-xs text-brand-800/70">参考价格</p>
+                <p class="card-price mt-1 text-xl md:text-2xl">{{ priceLabel() }}</p>
               </div>
               <span
-                class="shrink-0 rounded-full px-3 py-1 text-[11px] md:text-xs"
-                :class="orchid.stock > 0 ? 'bg-brand-50 text-brand-700' : 'bg-brand-50 text-brand-800/50'"
+                class="card-tag-paper shrink-0"
+                :class="orchid.stock > 0 ? '' : 'is-out'"
               >
                 {{ stockLabel() }}
               </span>
             </div>
 
-            <div class="mt-4 grid grid-cols-2 gap-2 md:mt-5 md:flex md:gap-3">
+            <div class="relative mt-4 grid grid-cols-2 gap-2 md:mt-5 md:gap-3">
               <NuxtLink
                 :to="`/contact?orchid=${encodeURIComponent(orchid.name)}`"
-                class="col-span-2 md:flex-1"
+                class="col-span-2"
               >
                 <van-button type="primary" block icon="chat-o">咨询 / 订购</van-button>
               </NuxtLink>
-              <NuxtLink to="/products">
+              <NuxtLink to="/products" class="min-w-0">
                 <van-button plain block icon="arrow-left">返回列表</van-button>
               </NuxtLink>
-              <van-button plain block icon="share-o" @click="share">分享</van-button>
+              <van-button plain block icon="share-o" class="min-w-0" @click="share">分享</van-button>
             </div>
-            <p class="mt-3 text-[11px] leading-relaxed text-brand-800/45">
+            <p class="relative mt-3 text-xs leading-relaxed text-brand-800/65">
               价格与库存以实际沟通为准，支持到园看苗与视频看样。
             </p>
           </div>
 
-          <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-brand-800/50 md:gap-x-5 md:text-xs">
+          <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-brand-800/70 md:gap-x-5 md:text-xs">
             <span class="flex items-center gap-1">
               <van-icon name="eye-o" size="13" /> {{ orchid.view_count }} 次浏览
             </span>
@@ -184,22 +191,30 @@ function goImage(i) {
               <van-icon name="calendar-o" size="13" /> 上架于 {{ fmtDate(orchid.published_at || orchid.created_at) }}
             </span>
           </div>
+
+          <!-- 养护小贴士 -->
+          <div class="mt-4 flex items-start gap-3 rounded-xl border border-brand-100 bg-cream/80 px-4 py-3">
+            <OrchidDecor variant="seal" text="雅" class="mt-0.5 h-8 w-8 shrink-0 text-sm" />
+            <p class="text-sm leading-relaxed text-brand-800/78">
+              国兰喜阴通风，忌强光直晒；浇水以「见干见湿、宁干勿湿」为要，春秋生长期可略施薄肥。
+            </p>
+          </div>
         </div>
       </div>
 
       <!-- 详细介绍 -->
       <section v-if="orchid.content" class="mt-8 border-t border-brand-100 pt-6 md:mt-10 md:pt-8">
-        <h2 class="mb-3 flex items-center gap-2 text-sm font-semibold text-brand-900 md:mb-4 md:text-base">
-          <van-icon name="description" class="text-gold-500" />
+        <h2 class="mb-3 flex items-center gap-2 font-serif-cn text-sm font-semibold text-brand-900 md:mb-4 md:text-base">
+          <span class="h-4 w-px bg-gold-500" aria-hidden="true" />
           品种详情
         </h2>
-        <div class="orchid-body max-w-none text-sm leading-7 text-brand-900/90 md:text-[15px] md:leading-8" v-html="orchid.content" />
+        <div class="orchid-body font-serif-cn max-w-none text-sm leading-7 text-brand-900/90 md:text-[15px] md:leading-8" v-html="orchid.content" />
       </section>
 
       <!-- 相似品种 -->
       <section v-if="related.length" class="mt-8 border-t border-brand-100 pt-6 md:mt-10 md:pt-8">
-        <h2 class="mb-3 flex items-center gap-2 text-sm font-semibold text-brand-900 md:mb-4 md:text-base">
-          <van-icon name="flower-o" class="text-gold-500" />
+        <h2 class="mb-3 flex items-center gap-2 font-serif-cn text-sm font-semibold text-brand-900 md:mb-4 md:text-base">
+          <span class="h-4 w-px bg-gold-500" aria-hidden="true" />
           相似品种
         </h2>
         <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:gap-3 lg:grid-cols-6">
@@ -207,7 +222,7 @@ function goImage(i) {
             v-for="r in related"
             :key="r.id"
             :to="`/orchids/${r.id}`"
-            class="group overflow-hidden rounded-xl border border-brand-100 bg-white transition hover:border-brand-300"
+            class="lift group overflow-hidden rounded-xl border border-brand-100 bg-white"
           >
             <div class="aspect-[4/3] overflow-hidden bg-brand-50 sm:aspect-square">
               <img
@@ -218,12 +233,12 @@ function goImage(i) {
                 loading="lazy"
               />
               <div v-else class="flex h-full items-center justify-center text-brand-300">
-                <van-icon name="photo-o" class="text-xl" />
+                <OrchidDecor variant="flower" tone="dark" class="h-12 w-12 opacity-20" />
               </div>
             </div>
             <div class="p-2 md:p-2.5">
               <p class="truncate text-xs font-medium text-brand-900">{{ r.name }}</p>
-              <p class="mt-0.5 truncate text-[11px] text-gold-600">
+              <p class="mt-0.5 truncate text-xs text-gold-600">
                 {{ r.price != null ? `¥${r.price}` : r.price_text || '价格面议' }}
               </p>
             </div>

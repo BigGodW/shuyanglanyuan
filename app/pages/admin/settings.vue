@@ -1,4 +1,6 @@
 <script setup>
+import { showToast } from 'vant'
+
 definePageMeta({ layout: 'admin', middleware: 'admin-auth' })
 
 useHead({ title: '站点设置 · 蜀杨兰园后台' })
@@ -20,55 +22,336 @@ const { data: config } = await useAsyncData('admin-config', async () => {
 const { data: health } = await useAsyncData('admin-settings-health', () =>
   requestFetch('/api/health')
 )
+
+const { settings } = useSiteSettings()
+
+// 编辑副本，避免直接改全局状态
+const form = reactive({})
+const loading = ref(true)
+const saving = ref(false)
+
+const THEMES = [
+  { key: 'empty-valley', name: '空谷幽兰', desc: '青绿雅致 · 默认主题', colors: ['#3c6a50', '#c9a45c', '#faf8f3'] },
+  { key: 'ink-fragrance', name: '墨韵兰香', desc: '水墨黑金 · 沉稳大气', colors: ['#2b2b2f', '#b08d4f', '#f5f2ea'] },
+  { key: 'pure-heart', name: '素心雅集', desc: '暖米素雅 · 温润含蓄', colors: ['#7a6a58', '#b98a5a', '#faf6ef'] }
+]
+
+function replaceForm(src) {
+  for (const key of Object.keys(form)) delete form[key]
+  Object.assign(form, JSON.parse(JSON.stringify(src || {})))
+  // 为所有嵌套对象/数组兜底初始化，避免字段缺失时模板读取报错
+  const objKeys = ['hero', 'intro', 'about', 'contact', 'footer', 'products', 'news', 'login']
+  for (const key of objKeys) {
+    if (!form[key] || typeof form[key] !== 'object' || Array.isArray(form[key])) form[key] = {}
+  }
+  form.features = Array.isArray(form.features) ? form.features : []
+  form.about.milestones = Array.isArray(form.about.milestones) ? form.about.milestones : []
+  form.about.info = Array.isArray(form.about.info) ? form.about.info : []
+  form.about.story = Array.isArray(form.about.story) ? form.about.story : []
+}
+
+async function loadSettings() {
+  if (!isAdmin.value) return
+  loading.value = true
+  try {
+    const data = await requestFetch('/api/admin/site')
+    replaceForm(data?.settings)
+    // 同步到全局，便于后台预览
+    settings.value = data?.settings || settings.value
+  } catch {
+    replaceForm(null)
+    showToast({ type: 'fail', message: '站点设置加载失败' })
+  } finally {
+    loading.value = false
+  }
+}
+
+await loadSettings()
+
+const tabs = [
+  { key: 'basic', label: '基本信息', icon: 'setting-o' },
+  { key: 'theme', label: '主题外观', icon: 'flower-o' },
+  { key: 'home', label: '首页内容', icon: 'home-o' },
+  { key: 'about', label: '兰园故事', icon: 'manager-o' },
+  { key: 'pages', label: '页面文案', icon: 'notes-o' },
+  { key: 'contact', label: '联系方式', icon: 'phone-o' },
+  { key: 'footer', label: '页脚与 SEO', icon: 'notes-o' }
+]
+const activeTab = ref('basic')
+
+async function save() {
+  if (saving.value) return
+  saving.value = true
+  try {
+    const res = await $fetch('/api/admin/site', { method: 'PUT', body: { settings: form } })
+    settings.value = res.settings
+    await useSiteSettings().applyTheme()
+    showToast({ type: 'success', message: '已保存，前台已更新' })
+  } catch (e) {
+    showToast({ type: 'fail', message: e?.data?.message || '保存失败' })
+  } finally {
+    saving.value = false
+  }
+}
+
+function previewTheme(key) {
+  form.theme = key
+  if (import.meta.client) document.documentElement.setAttribute('data-theme', key)
+}
+
+function addFeature() {
+  form.features.push({ title: '', desc: '', icon: 'flower-o' })
+}
+function removeFeature(i) {
+  form.features.splice(i, 1)
+}
+function addMilestone() {
+  form.about.milestones.push({ year: '', text: '' })
+}
+function removeMilestone(i) {
+  form.about.milestones.splice(i, 1)
+}
+function addInfo() {
+  form.about.info.push({ label: '', value: '' })
+}
+function removeInfo(i) {
+  form.about.info.splice(i, 1)
+}
 </script>
 
 <template>
   <div class="space-y-5">
-    <header>
-      <h1 class="text-xl font-semibold md:text-2xl">站点设置</h1>
-      <p class="mt-1 text-xs text-brand-800/55">运行配置概览（敏感字段已隐藏），后续在此维护站点信息</p>
+    <header class="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h1 class="text-xl font-semibold md:text-2xl">站点设置</h1>
+        <p class="mt-1 text-xs text-brand-800/55">像管理文章一样维护网站信息与外观，保存后前台立即生效</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <van-button v-if="isAdmin" size="small" plain @click="loadSettings">重新载入</van-button>
+        <van-button v-if="isAdmin" size="small" type="primary" icon="check" :loading="saving" @click="save">保存更改</van-button>
+      </div>
     </header>
 
     <van-notice-bar
       v-if="!isAdmin"
       left-icon="info-o"
-      text="站点设置仅管理员可查看，当前账号权限不足。"
+      text="站点设置仅管理员可修改，当前账号权限不足。"
       class="rounded-lg"
     />
 
-    <template v-if="isAdmin">
-      <section class="rounded-xl border border-brand-100 bg-white p-4 md:p-5">
-        <h2 class="text-sm font-medium">数据库</h2>
-        <van-cell-group :border="false" class="mt-2">
-          <van-cell title="主机" :value="`${config?.db?.host}:${config?.db?.port}`" />
-          <van-cell title="数据库" :value="config?.db?.database" />
-          <van-cell title="连接状态">
-            <template #value>
-              <van-tag :type="health?.db?.ok ? 'success' : 'danger'">
-                {{ health?.db?.ok ? '正常' : '异常' }}
-              </van-tag>
-            </template>
-          </van-cell>
-        </van-cell-group>
-      </section>
+    <template v-if="isAdmin && !loading">
+      <div>
+        <!-- 分组导航：顶部 Tab（与运营概览 / 仓库管理统一） -->
+        <nav class="mb-5 flex gap-1 overflow-x-auto border-b border-brand-100">
+          <button
+            v-for="t in tabs"
+            :key="t.key"
+            type="button"
+            class="-mb-px flex shrink-0 items-center gap-1.5 border-b-2 px-4 py-2.5 text-sm transition"
+            :class="activeTab === t.key
+              ? 'border-brand-600 font-medium text-brand-700'
+              : 'border-transparent text-brand-800/60 hover:border-brand-200 hover:text-brand-700'"
+            @click="activeTab = t.key"
+          >
+            <van-icon :name="t.icon" size="16" /> {{ t.label }}
+          </button>
+        </nav>
 
-      <section class="rounded-xl border border-brand-100 bg-white p-4 md:p-5">
-        <h2 class="text-sm font-medium">七牛云存储</h2>
-        <van-cell-group :border="false" class="mt-2">
-          <van-cell title="空间" :value="config?.qiniu?.bucket" />
-          <van-cell title="访问域名" :value="config?.qiniu?.domain" />
-          <van-cell title="存储区域" :value="config?.qiniu?.zone" />
-          <van-cell title="AccessKey" :value="`****${config?.qiniu?.accessKeyTail || ''}`" />
-        </van-cell-group>
-      </section>
+        <div class="min-w-0 rounded-xl border border-brand-100 bg-white p-4 md:p-6">
+          <!-- 基本信息 -->
+          <section v-if="activeTab === 'basic'" class="space-y-4">
+            <h2 class="text-sm font-medium">基本信息</h2>
+            <label class="block text-xs">
+              <span class="mb-1 block text-brand-800/60">站点名称</span>
+              <input v-model="form.siteName" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" />
+            </label>
+            <label class="block text-xs">
+              <span class="mb-1 block text-brand-800/60">英文名称</span>
+              <input v-model="form.nameEn" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" />
+            </label>
+            <label class="block text-xs">
+              <span class="mb-1 block text-brand-800/60">站点标语</span>
+              <input v-model="form.slogan" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" />
+            </label>
+            <div class="grid gap-4 sm:grid-cols-2">
+              <label class="block text-xs">
+                <span class="mb-1 block text-brand-800/60">Logo 地址</span>
+                <input v-model="form.logo" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" />
+              </label>
+              <label class="block text-xs">
+                <span class="mb-1 block text-brand-800/60">网站图标地址</span>
+                <input v-model="form.favicon" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" />
+              </label>
+            </div>
+          </section>
 
+          <!-- 主题外观 -->
+          <section v-else-if="activeTab === 'theme'" class="space-y-4">
+            <div>
+              <h2 class="text-sm font-medium">主题外观</h2>
+              <p class="mt-1 text-xs text-brand-800/50">选择一套主题，整站配色即时切换。点击卡片即可预览。</p>
+            </div>
+            <div class="grid gap-3 sm:grid-cols-3">
+              <button
+                v-for="t in THEMES"
+                :key="t.key"
+                type="button"
+                class="rounded-xl border-2 p-4 text-left transition"
+                :class="form.theme === t.key ? 'border-brand-600 bg-brand-50/50' : 'border-brand-100 hover:border-brand-300'"
+                @click="previewTheme(t.key)"
+              >
+                <div class="flex h-16 gap-1 overflow-hidden rounded-lg">
+                  <span v-for="(c, i) in t.colors" :key="i" class="flex-1" :style="{ background: c }" />
+                </div>
+                <div class="mt-3 flex items-center justify-between">
+                  <p class="text-sm font-medium text-brand-800">{{ t.name }}</p>
+                  <van-icon v-if="form.theme === t.key" name="success" class="text-brand-600" />
+                </div>
+                <p class="mt-1 text-[11px] text-brand-800/50">{{ t.desc }}</p>
+              </button>
+            </div>
+            <p class="text-[11px] text-brand-800/45">提示：后台预览仅对本次生效，需点击右上角「保存更改」后才会对访客生效。</p>
+          </section>
+
+          <!-- 首页内容 -->
+          <section v-else-if="activeTab === 'home'" class="space-y-5">
+            <h2 class="text-sm font-medium">首页内容</h2>
+            <div class="space-y-3 rounded-lg border border-brand-100 p-4">
+              <p class="text-xs font-medium text-brand-700">主视觉 Banner</p>
+              <div class="grid gap-3 sm:grid-cols-2">
+                <label class="block text-xs"><span class="mb-1 block text-brand-800/60">眉标</span><input v-model="form.hero.eyebrow" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
+                <label class="block text-xs"><span class="mb-1 block text-brand-800/60">背景图地址</span><input v-model="form.hero.image" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
+                <label class="block text-xs"><span class="mb-1 block text-brand-800/60">主标题</span><input v-model="form.hero.title" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
+                <label class="block text-xs"><span class="mb-1 block text-brand-800/60">标题强调</span><input v-model="form.hero.titleAccent" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
+              </div>
+              <label class="block text-xs"><span class="mb-1 block text-brand-800/60">描述</span><textarea v-model="form.hero.desc" rows="2" class="w-full rounded-lg border border-brand-100 px-2 py-2 text-sm outline-none focus:border-brand-400" /></label>
+              <div class="grid gap-3 sm:grid-cols-2">
+                <label class="block text-xs"><span class="mb-1 block text-brand-800/60">主按钮文字</span><input v-model="form.hero.primaryText" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
+                <label class="block text-xs"><span class="mb-1 block text-brand-800/60">次按钮文字</span><input v-model="form.hero.secondaryText" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
+              </div>
+            </div>
+
+            <div class="space-y-3 rounded-lg border border-brand-100 p-4">
+              <div class="flex items-center justify-between">
+                <p class="text-xs font-medium text-brand-700">特色介绍卡片</p>
+                <van-button size="tiny" plain icon="plus" @click="addFeature">添加</van-button>
+              </div>
+              <div v-for="(f, i) in form.features" :key="i" class="rounded-lg bg-brand-50/40 p-3">
+                <div class="grid gap-2 sm:grid-cols-[1fr_1fr_110px_auto]">
+                  <input v-model="f.title" placeholder="标题" class="h-9 rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" />
+                  <input v-model="f.desc" placeholder="描述" class="h-9 rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" />
+                  <input v-model="f.icon" placeholder="图标" class="h-9 rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" />
+                  <button type="button" class="text-xs text-red-500" @click="removeFeature(i)">删除</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-3 rounded-lg border border-brand-100 p-4">
+              <p class="text-xs font-medium text-brand-700">走进兰园</p>
+              <label class="block text-xs"><span class="mb-1 block text-brand-800/60">标题</span><input v-model="form.intro.title" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
+              <label class="block text-xs"><span class="mb-1 block text-brand-800/60">描述</span><input v-model="form.intro.desc" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
+            </div>
+          </section>
+
+          <!-- 兰园故事 -->
+          <section v-else-if="activeTab === 'about'" class="space-y-5">
+            <h2 class="text-sm font-medium">兰园故事</h2>
+            <div class="grid gap-3 sm:grid-cols-3">
+              <label class="block text-xs"><span class="mb-1 block text-brand-800/60">眉标</span><input v-model="form.about.eyebrow" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
+              <label class="block text-xs"><span class="mb-1 block text-brand-800/60">标题</span><input v-model="form.about.title" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
+              <label class="block text-xs"><span class="mb-1 block text-brand-800/60">副标题</span><input v-model="form.about.desc" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
+            </div>
+            <div class="space-y-2">
+              <p class="text-xs font-medium text-brand-700">正文段落</p>
+              <div v-for="(p, i) in form.about.story" :key="i" class="flex gap-2">
+                <textarea v-model="form.about.story[i]" rows="2" class="w-full rounded-lg border border-brand-100 px-2 py-2 text-sm outline-none focus:border-brand-400" />
+                <button type="button" class="shrink-0 text-xs text-red-500" @click="form.about.story.splice(i, 1)">删</button>
+              </div>
+              <van-button size="tiny" plain icon="plus" @click="form.about.story.push('')">添加段落</van-button>
+            </div>
+            <div class="space-y-2">
+              <div class="flex items-center justify-between"><p class="text-xs font-medium text-brand-700">大事记</p><van-button size="tiny" plain icon="plus" @click="addMilestone">添加</van-button></div>
+              <div v-for="(m, i) in form.about.milestones" :key="i" class="grid grid-cols-[80px_1fr_auto] gap-2">
+                <input v-model="m.year" placeholder="年份" class="h-9 rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" />
+                <input v-model="m.text" placeholder="事件描述" class="h-9 rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" />
+                <button type="button" class="text-xs text-red-500" @click="removeMilestone(i)">删</button>
+              </div>
+            </div>
+            <div class="space-y-2">
+              <div class="flex items-center justify-between"><p class="text-xs font-medium text-brand-700">兰园信息</p><van-button size="tiny" plain icon="plus" @click="addInfo">添加</van-button></div>
+              <div v-for="(info, i) in form.about.info" :key="i" class="grid grid-cols-[100px_1fr_auto] gap-2">
+                <input v-model="info.label" placeholder="名称" class="h-9 rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" />
+                <input v-model="info.value" placeholder="内容" class="h-9 rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" />
+                <button type="button" class="text-xs text-red-500" @click="removeInfo(i)">删</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 页面文案 -->
+          <section v-else-if="activeTab === 'pages'" class="space-y-5">
+            <h2 class="text-sm font-medium">页面文案</h2>
+            <div class="space-y-3 rounded-lg border border-brand-100 p-4">
+              <p class="text-xs font-medium text-brand-700">兰花品种页</p>
+              <label class="block text-xs"><span class="mb-1 block text-brand-800/60">眉标</span><input v-model="form.products.eyebrow" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
+              <label class="block text-xs"><span class="mb-1 block text-brand-800/60">标题</span><input v-model="form.products.title" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
+              <label class="block text-xs"><span class="mb-1 block text-brand-800/60">描述</span><input v-model="form.products.desc" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
+            </div>
+            <div class="space-y-3 rounded-lg border border-brand-100 p-4">
+              <p class="text-xs font-medium text-brand-700">资讯动态页</p>
+              <label class="block text-xs"><span class="mb-1 block text-brand-800/60">眉标</span><input v-model="form.news.eyebrow" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
+              <label class="block text-xs"><span class="mb-1 block text-brand-800/60">标题</span><input v-model="form.news.title" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
+              <label class="block text-xs"><span class="mb-1 block text-brand-800/60">描述</span><input v-model="form.news.desc" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
+            </div>
+            <div class="space-y-3 rounded-lg border border-brand-100 p-4">
+              <p class="text-xs font-medium text-brand-700">登录页</p>
+              <label class="block text-xs"><span class="mb-1 block text-brand-800/60">欢迎语</span><input v-model="form.login.welcome" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
+              <label class="block text-xs"><span class="mb-1 block text-brand-800/60">描述</span><input v-model="form.login.desc" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
+              <label class="block text-xs"><span class="mb-1 block text-brand-800/60">印章文字</span><input v-model="form.login.seal" maxlength="2" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
+            </div>
+          </section>
+
+          <!-- 联系方式 -->
+          <section v-else-if="activeTab === 'contact'" class="space-y-4">
+            <h2 class="text-sm font-medium">联系方式</h2>
+            <div class="grid gap-3 sm:grid-cols-2">
+              <label class="block text-xs"><span class="mb-1 block text-brand-800/60">地址</span><input v-model="form.contact.address" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
+              <label class="block text-xs"><span class="mb-1 block text-brand-800/60">电话</span><input v-model="form.contact.phone" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
+              <label class="block text-xs"><span class="mb-1 block text-brand-800/60">邮箱</span><input v-model="form.contact.email" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
+              <label class="block text-xs"><span class="mb-1 block text-brand-800/60">微信</span><input v-model="form.contact.wechat" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
+            </div>
+            <label class="block text-xs"><span class="mb-1 block text-brand-800/60">到访说明</span><input v-model="form.contact.visitNote" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
+            <label class="block text-xs"><span class="mb-1 block text-brand-800/60">页面眉标</span><input v-model="form.contact.eyebrow" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
+            <label class="block text-xs"><span class="mb-1 block text-brand-800/60">页面标题</span><input v-model="form.contact.title" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
+            <label class="block text-xs"><span class="mb-1 block text-brand-800/60">页面描述</span><textarea v-model="form.contact.desc" rows="2" class="w-full rounded-lg border border-brand-100 px-2 py-2 text-sm outline-none focus:border-brand-400" /></label>
+          </section>
+
+          <!-- 页脚与 SEO -->
+          <section v-else-if="activeTab === 'footer'" class="space-y-4">
+            <h2 class="text-sm font-medium">页脚与 SEO</h2>
+            <label class="block text-xs"><span class="mb-1 block text-brand-800/60">页脚简介</span><textarea v-model="form.footer.slogan" rows="2" class="w-full rounded-lg border border-brand-100 px-2 py-2 text-sm outline-none focus:border-brand-400" /></label>
+            <label class="block text-xs"><span class="mb-1 block text-brand-800/60">页脚背景图地址</span><input v-model="form.footer.image" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
+            <label class="block text-xs"><span class="mb-1 block text-brand-800/60">版权文字</span><input v-model="form.footer.copyright" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
+            <label class="block text-xs"><span class="mb-1 block text-brand-800/60">SEO 标题</span><input v-model="form.seoTitle" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
+            <label class="block text-xs"><span class="mb-1 block text-brand-800/60">SEO 描述</span><textarea v-model="form.seoDescription" rows="3" class="w-full rounded-lg border border-brand-100 px-2 py-2 text-sm outline-none focus:border-brand-400" /></label>
+          </section>
+        </div>
+      </div>
+
+      <!-- 运行配置概览 -->
       <section class="rounded-xl border border-brand-100 bg-white p-4 md:p-5">
-        <h2 class="text-sm font-medium">当前账号</h2>
-        <van-cell-group :border="false" class="mt-2">
-          <van-cell title="账号" :value="staff?.username" />
-          <van-cell title="昵称" :value="staff?.nickname || '—'" />
-          <van-cell title="角色" :value="staff?.role === 'admin' ? '管理员' : '编辑'" />
-        </van-cell-group>
+        <h2 class="text-sm font-medium">运行配置（只读）</h2>
+        <div class="mt-2 grid gap-3 md:grid-cols-2">
+          <van-cell-group :border="false">
+            <van-cell title="数据库" :value="`${config?.db?.host}:${config?.db?.port} / ${config?.db?.database}`" />
+            <van-cell title="数据库连接">
+              <template #value><van-tag :type="health?.db?.ok ? 'success' : 'danger'">{{ health?.db?.ok ? '正常' : '异常' }}</van-tag></template>
+            </van-cell>
+          </van-cell-group>
+          <van-cell-group :border="false">
+            <van-cell title="存储空间的" :value="config?.qiniu?.bucket" />
+            <van-cell title="当前账号" :value="staff?.username" />
+          </van-cell-group>
+        </div>
       </section>
     </template>
   </div>

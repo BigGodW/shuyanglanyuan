@@ -1,5 +1,5 @@
 <script setup>
-import { showToast } from 'vant'
+import { showToast, showConfirmDialog } from 'vant'
 
 definePageMeta({ layout: 'admin', middleware: 'admin-auth' })
 
@@ -26,30 +26,99 @@ const summary = computed(() => {
   }
 })
 
-const saving = ref('')
+const saving = ref(false)
 const mounted = ref(false)
 onMounted(() => {
   mounted.value = true
 })
 
-async function updateUser(item, patch) {
-  saving.value = item.id
+// 编辑弹窗：mode = create | edit
+const dialogOpen = ref(false)
+const mode = ref('create')
+const editingId = ref('')
+const form = reactive({
+  username: '',
+  nickname: '',
+  role: 'user',
+  status: 'active',
+  password: ''
+})
+
+function openCreate() {
+  mode.value = 'create'
+  editingId.value = ''
+  Object.assign(form, { username: '', nickname: '', role: 'user', status: 'active', password: '' })
+  dialogOpen.value = true
+}
+
+function openEdit(item) {
+  mode.value = 'edit'
+  editingId.value = item.id
+  Object.assign(form, {
+    username: item.username,
+    nickname: item.nickname || '',
+    role: item.role,
+    status: item.status,
+    password: ''
+  })
+  dialogOpen.value = true
+}
+
+async function submitDialog() {
+  if (saving.value) return
+  saving.value = true
   try {
-    await $fetch(`/api/admin/users/${item.id}`, { method: 'PATCH', body: patch })
-    showToast({ type: 'success', message: '已更新' })
+    if (mode.value === 'create') {
+      await $fetch('/api/admin/users', {
+        method: 'POST',
+        body: {
+          username: form.username.trim(),
+          nickname: form.nickname.trim(),
+          role: form.role,
+          status: form.status,
+          password: form.password
+        }
+      })
+      showToast({ type: 'success', message: '用户已创建' })
+    } else {
+      const patch = {
+        nickname: form.nickname.trim(),
+        role: form.role,
+        status: form.status
+      }
+      if (form.password) patch.password = form.password
+      await $fetch(`/api/admin/users/${editingId.value}`, { method: 'PATCH', body: patch })
+      showToast({ type: 'success', message: '已保存' })
+    }
+    dialogOpen.value = false
     await refresh()
   } catch (error) {
-    showToast({ type: 'fail', message: error?.data?.message || '更新失败' })
-    await refresh()
+    showToast({ type: 'fail', message: error?.data?.message || '保存失败' })
   } finally {
-    saving.value = ''
+    saving.value = false
   }
 }
 
-function onRoleChange(item, event) {
-  const role = event.target.value
-  if (role === item.role) return
-  updateUser(item, { role })
+async function removeUser(item) {
+  try {
+    await showConfirmDialog({
+      title: '删除用户',
+      message: `确定删除「${item.nickname || item.username}」吗？该用户的登录会话将失效。`,
+      confirmButtonColor: '#ee0a24'
+    })
+  } catch {
+    return
+  }
+  saving.value = true
+  try {
+    await $fetch(`/api/admin/users/${item.id}`, { method: 'DELETE' })
+    showToast({ type: 'success', message: '已删除' })
+    await refresh()
+  } catch (error) {
+    showToast({ type: 'fail', message: error?.data?.message || '删除失败' })
+  } finally {
+    saving.value = false
+  }
 }
 </script>
 
@@ -58,9 +127,12 @@ function onRoleChange(item, event) {
     <header class="flex flex-wrap items-end justify-between gap-3">
       <div>
         <h1 class="text-xl font-semibold md:text-2xl">用户管理</h1>
-        <p class="mt-1 text-xs text-brand-800/55">管理员可调整角色与启用状态；编辑无此权限</p>
+        <p class="mt-1 text-xs text-brand-800/55">管理员可新增、编辑、重置密码及删除用户；编辑角色无此权限</p>
       </div>
-      <van-button size="small" plain @click="refresh()">刷新</van-button>
+      <div class="flex items-center gap-2">
+        <van-button v-if="isAdmin" size="small" type="primary" icon="plus" @click="openCreate">新增用户</van-button>
+        <van-button size="small" plain @click="refresh()">刷新</van-button>
+      </div>
     </header>
 
     <van-notice-bar
@@ -95,7 +167,7 @@ function onRoleChange(item, event) {
       </div>
 
       <div class="overflow-x-auto">
-        <table class="w-full min-w-[680px] text-left text-xs">
+        <table class="w-full min-w-[760px] text-left text-xs">
           <thead class="bg-brand-50/50 text-brand-800/50">
             <tr>
               <th class="px-4 py-2 font-normal">账号</th>
@@ -111,18 +183,9 @@ function onRoleChange(item, event) {
               <td class="px-4 py-3 font-medium text-brand-800">{{ item.username }}</td>
               <td class="px-4 py-3 text-brand-800/70">{{ item.nickname || '—' }}</td>
               <td class="px-4 py-3">
-                <select
-                  v-if="isAdmin"
-                  class="rounded-md border border-brand-200 bg-white px-2 py-1 text-xs outline-none focus:border-brand-400"
-                  :value="item.role"
-                  :disabled="saving === item.id"
-                  @change="onRoleChange(item, $event)"
-                >
-                  <option v-for="option in ROLE_OPTIONS" :key="option.value" :value="option.value">
-                    {{ option.label }}
-                  </option>
-                </select>
-                <van-tag v-else plain size="medium">{{ ROLE_LABEL[item.role] || item.role }}</van-tag>
+                <van-tag :type="item.role === 'admin' ? 'danger' : item.role === 'editor' ? 'warning' : 'primary'" plain size="medium">
+                  {{ ROLE_LABEL[item.role] || item.role }}
+                </van-tag>
               </td>
               <td class="px-4 py-3">
                 <van-tag :type="item.status === 'active' ? 'success' : 'danger'" size="medium">
@@ -133,16 +196,10 @@ function onRoleChange(item, event) {
                 {{ item.last_login_at && mounted ? new Date(item.last_login_at).toLocaleString('zh-CN') : '—' }}
               </td>
               <td class="px-4 py-3">
-                <van-button
-                  v-if="isAdmin"
-                  size="mini"
-                  plain
-                  :type="item.status === 'active' ? 'danger' : 'success'"
-                  :loading="saving === item.id"
-                  @click="updateUser(item, { status: item.status === 'active' ? 'disabled' : 'active' })"
-                >
-                  {{ item.status === 'active' ? '禁用' : '启用' }}
-                </van-button>
+                <div v-if="isAdmin" class="flex flex-wrap items-center gap-2">
+                  <button type="button" class="text-brand-600 hover:underline" @click="openEdit(item)">编辑</button>
+                  <button type="button" class="text-red-500 hover:underline" @click="removeUser(item)">删除</button>
+                </div>
                 <span v-else class="text-brand-800/35">—</span>
               </td>
             </tr>
@@ -151,5 +208,65 @@ function onRoleChange(item, event) {
       </div>
       <van-empty v-if="!data?.items?.length" description="暂无用户" />
     </section>
+
+    <!-- 新增 / 编辑弹窗 -->
+    <van-dialog
+      v-model:show="dialogOpen"
+      :title="mode === 'create' ? '新增用户' : '编辑用户'"
+      show-cancel-button
+      :confirm-button-loading="saving"
+      @confirm="submitDialog"
+    >
+      <div class="space-y-3 p-4">
+        <label v-if="mode === 'create'" class="block text-xs">
+          <span class="mb-1 block text-brand-800/60">账号</span>
+          <input
+            v-model="form.username"
+            type="text"
+            maxlength="32"
+            placeholder="3-32 位字母、数字、下划线或连字符"
+            class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400"
+          />
+        </label>
+        <label class="block text-xs">
+          <span class="mb-1 block text-brand-800/60">昵称</span>
+          <input
+            v-model="form.nickname"
+            type="text"
+            maxlength="40"
+            placeholder="用户昵称"
+            class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400"
+          />
+        </label>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="block text-xs">
+            <span class="mb-1 block text-brand-800/60">角色</span>
+            <select v-model="form.role" class="h-9 w-full rounded-lg border border-brand-100 bg-white px-2 text-sm outline-none focus:border-brand-400">
+              <option v-for="option in ROLE_OPTIONS" :key="option.value" :value="option.value">{{ option.label }}</option>
+            </select>
+          </label>
+          <label class="block text-xs">
+            <span class="mb-1 block text-brand-800/60">状态</span>
+            <select v-model="form.status" class="h-9 w-full rounded-lg border border-brand-100 bg-white px-2 text-sm outline-none focus:border-brand-400">
+              <option value="active">正常</option>
+              <option value="disabled">已禁用</option>
+            </select>
+          </label>
+        </div>
+        <label class="block text-xs">
+          <span class="mb-1 block text-brand-800/60">{{ mode === 'create' ? '密码' : '重置密码（留空则不修改）' }}</span>
+          <input
+            v-model="form.password"
+            type="password"
+            maxlength="64"
+            :placeholder="mode === 'create' ? '至少 6 位' : '输入新密码则重置'"
+            class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400"
+          />
+        </label>
+        <p v-if="mode === 'edit'" class="text-[11px] leading-relaxed text-brand-800/45">
+          重置密码会使该用户的其它登录会话失效。不能降低自己的角色或禁用自己的账号。
+        </p>
+      </div>
+    </van-dialog>
   </div>
 </template>

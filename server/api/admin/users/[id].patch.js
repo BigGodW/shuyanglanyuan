@@ -45,6 +45,17 @@ export default defineEventHandler(async (event) => {
     }
   }
 
+  if (body?.password !== undefined && body?.password !== '') {
+    const password = String(body.password)
+    if (password.length < 6) {
+      throw createError({ statusCode: 400, message: '密码长度至少 6 位' })
+    }
+    patches.push(`password_hash = $${index++}`)
+    values.push(hashPassword(password))
+    // 改密后使该用户其它会话失效
+    await dbQuery(`update sym_sessions set user_id = null, role = 'guest' where user_id = $1`, [id])
+  }
+
   if (!patches.length) {
     throw createError({ statusCode: 400, message: '没有需要更新的字段' })
   }

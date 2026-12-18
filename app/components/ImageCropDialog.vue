@@ -320,8 +320,8 @@ async function confirm() {
               v-for="option in WIDTH_OPTIONS"
               :key="option"
               type="button"
-              class="rounded-full border px-3 py-1 text-xs transition"
-              :class="maxWidth === option ? 'border-brand-600 bg-brand-600 text-cream' : 'border-brand-200 text-brand-800/70'"
+              class="btn-gold-chip"
+              :class="maxWidth === option ? 'is-active' : ''"
               @click="maxWidth = option"
             >
               {{ option }}px
