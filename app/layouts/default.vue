@@ -10,14 +10,15 @@ watch(
 )
 
 const title = computed(() => settings.value?.seoTitle || settings.value?.siteName || '蜀杨兰园')
-const description = computed(() => settings.value?.seoDescription || '')
 const favicon = computed(() => settings.value?.favicon || '/favicon.ico')
 
 useHead({
   titleTemplate: (t) => (t ? `${t} · ${settings.value?.siteName || '蜀杨兰园'}` : title.value),
-  meta: [{ name: 'description', content: description }],
   link: [{ rel: 'icon', href: favicon }]
 })
+
+// 全站分享卡片兜底：各页面可通过 useShareMeta 覆盖自己的标题/描述/封面
+useShareMeta()
 </script>
 
 <template>

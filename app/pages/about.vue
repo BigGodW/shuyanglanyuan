@@ -2,6 +2,13 @@
 const { settings } = useSiteSettings()
 const about = computed(() => settings.value?.about || {})
 const siteName = computed(() => settings.value?.siteName || '蜀杨兰园')
+
+useHead(() => ({ title: about.value.title || '兰园故事' }))
+
+useShareMeta(() => ({
+  title: `${about.value.title || '兰园故事'} · ${siteName.value}`,
+  description: about.value.desc || settings.value?.seoDescription || ''
+}))
 </script>
 
 <template>

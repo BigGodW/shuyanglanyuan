@@ -23,7 +23,27 @@ const activeIndex = ref(0)
 const swipeRef = ref(null)
 
 useHead(() => ({
-  title: orchid.value ? `${orchid.value.name} · 兰花品种 · ${siteName.value}` : `品种详情 · ${siteName.value}`
+  title: orchid.value ? `${orchid.value.name} · 兰花品种` : '品种详情'
+}))
+
+// 品种详情：分享卡片显示兰花封面与名称
+useShareMeta(() => ({
+  title: orchid.value
+    ? `${orchid.value.name} · ${siteName.value}兰花品种`
+    : `兰花品种 · ${siteName.value}`,
+  description: orchid.value?.summary || `按兰种与花型浏览${siteName.value}的兰花品种。`,
+  image: orchid.value?.cover || orchid.value?.images?.[0] || '',
+  type: 'product',
+  schema: orchid.value
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name: orchid.value.name,
+        description: orchid.value.summary || '',
+        image: orchid.value.cover || orchid.value.images?.[0] || '',
+        brand: { '@type': 'Organization', name: siteName.value }
+      }
+    : undefined
 }))
 
 watch(orchid, (v) => {
@@ -31,14 +51,6 @@ watch(orchid, (v) => {
 })
 
 const images = computed(() => orchid.value?.images || [])
-
-const { share, refresh: refreshShare } = useShare(() => ({
-  title: orchid.value ? `${orchid.value.name} · ${siteName.value}兰花品种` : `兰花品种 · ${siteName.value}`,
-  desc: orchid.value?.summary || `按兰种与花型浏览${siteName.value}的兰花品种。`,
-  image: orchid.value?.cover || '',
-  url: import.meta.client ? window.location.href.split('#')[0] : ''
-}))
-watch(orchid, () => refreshShare())
 
 function priceLabel() {
   const o = orchid.value
@@ -176,7 +188,14 @@ function goImage(i) {
               <NuxtLink to="/products" class="min-w-0">
                 <van-button plain block icon="arrow-left">返回列表</van-button>
               </NuxtLink>
-              <van-button plain block icon="share-o" class="min-w-0" @click="share">分享</van-button>
+              <ShareButton
+                variant="paper"
+                text="分享"
+                class="w-full rounded-md"
+                :image="orchid.cover || ''"
+                :title="`${orchid.name} · ${siteName}`"
+                :desc="orchid.summary || '按兰种与花型浏览蜀杨兰园的兰花品种。'"
+              />
             </div>
             <p class="relative mt-3 text-xs leading-relaxed text-brand-800/65">
               价格与库存以实际沟通为准，支持到园看苗与视频看样。

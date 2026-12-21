@@ -6,6 +6,11 @@ useHead({ title: '联系我们' })
 const { settings } = useSiteSettings()
 const contact = computed(() => settings.value?.contact || {})
 
+useShareMeta(() => ({
+  title: `${contact.value.title || '联系我们'} · ${settings.value?.siteName || '蜀杨兰园'}`,
+  description: contact.value.desc || settings.value?.seoDescription || ''
+}))
+
 const route = useRoute()
 const orchidName = computed(() => (route.query.orchid ? String(route.query.orchid) : ''))
 const form = reactive({

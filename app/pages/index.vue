@@ -33,6 +33,13 @@ const heroStyle = computed(() => {
   const url = hero.value?.image
   return url ? { backgroundImage: `url(${url})` } : {}
 })
+
+// 首页分享卡片：用后台配置的头图作为封面
+useShareMeta(() => ({
+  title: [hero.value?.title, hero.value?.titleAccent].filter(Boolean).join(' · ') || settings.value?.siteName || '蜀杨兰园',
+  description: hero.value?.desc || settings.value?.seoDescription || '',
+  image: hero.value?.image || settings.value?.logo || ''
+}))
 </script>
 
 <template>

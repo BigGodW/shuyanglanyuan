@@ -4,6 +4,11 @@ const page = computed(() => settings.value?.news || {})
 
 useHead(() => ({ title: page.value.title || '资讯动态' }))
 
+useShareMeta(() => ({
+  title: `${page.value.title || '资讯动态'} · ${settings.value?.siteName || '蜀杨兰园'}`,
+  description: page.value.desc || settings.value?.seoDescription || ''
+}))
+
 const route = useRoute()
 const router = useRouter()
 const PAGE_SIZE = 9

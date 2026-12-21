@@ -15,7 +15,12 @@ const sloganParts = computed(() => {
   return parts.length ? parts : [slogan.value]
 })
 
-useHead(() => ({ title: `登录 / 注册 · ${siteName.value}` }))
+useHead(() => ({ title: '登录 / 注册' }))
+
+useShareMeta(() => ({
+  title: `登录 / 注册 · ${siteName.value}`,
+  description: `${page.value.welcome || '欢迎回到兰园'}，${page.value.desc || '登录后可留痕、收藏与留言'}`
+}))
 
 const tab = ref('login')
 const loading = ref(false)

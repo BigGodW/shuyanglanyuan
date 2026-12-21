@@ -50,7 +50,9 @@ export default defineNuxtConfig({
       appSecret: ''
     },
     public: {
-      siteName: '蜀杨兰园'
+      siteName: '蜀杨兰园',
+      // 分享卡片 / canonical 需要绝对地址；部署时用 NUXT_SITE_URL 覆盖
+      siteUrl: ''
     }
   }
 })

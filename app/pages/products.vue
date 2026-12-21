@@ -4,6 +4,11 @@ const page = computed(() => settings.value?.products || {})
 
 useHead(() => ({ title: page.value.title || '兰花品种' }))
 
+useShareMeta(() => ({
+  title: `${page.value.title || '兰花品种'} · ${settings.value?.siteName || '蜀杨兰园'}`,
+  description: page.value.desc || settings.value?.seoDescription || ''
+}))
+
 const route = useRoute()
 const router = useRouter()
 const PAGE_SIZE = 12

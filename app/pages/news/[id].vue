@@ -20,7 +20,17 @@ const news = computed(() => data.value?.news || null)
 const related = computed(() => data.value?.related || [])
 
 useHead(() => ({
-  title: news.value ? `${news.value.title} · ${siteName.value}` : `资讯详情 · ${siteName.value}`
+  title: news.value ? news.value.title : '资讯详情'
+}))
+
+// 资讯详情：分享卡片显示封面、标题、作者与发布时间
+useShareMeta(() => ({
+  title: news.value ? `${news.value.title} · ${siteName.value}` : `资讯动态 · ${siteName.value}`,
+  description: news.value?.summary || '',
+  image: news.value?.cover || '',
+  type: 'article',
+  author: news.value?.author || '',
+  publishedTime: news.value?.published_at || ''
 }))
 
 function fmtDate(iso) {
@@ -81,6 +91,14 @@ function fmtDate(iso) {
               <van-icon name="eye-o" size="12" />
               {{ news.view_count }} 浏览
             </span>
+            <!-- 分享按钮：与元信息同一行，移动端独占一行避免拥挤 -->
+            <ShareButton
+              text="分享"
+              class="ml-auto"
+              :image="news.cover || ''"
+              :title="`${news.title} · ${siteName}`"
+              :desc="news.summary || '蜀杨兰园资讯动态，邀您共赏幽兰。'"
+            />
           </div>
         </div>
       </header>
