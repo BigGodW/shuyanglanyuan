@@ -24,16 +24,40 @@ export function useShareMeta(options) {
   // 在其中调用 useRequestURL() 会抛错，导致 canonical 变成空 href。
   const requestURL = useRequestURL()
 
+  /**
+   * 真实的对外域名。
+   * EdgeOne / 云函数回源时 useRequestURL() 拿到的是内部域名
+   * （如 pages-pro-xxx.pages-scf-gz-pro.qcloudteo.com），
+   * 写进 og:url 会让微信/抖音抓到错误地址，分享出去就跳到首页。
+   * 优先级：NUXT_PUBLIC_SITE_URL > 浏览器原始 Host 头 > requestURL.origin
+   */
+  function publicOrigin() {
+    const configured = String(config.public?.siteUrl || '').trim()
+    if (configured) return configured.replace(/\/+$/, '')
+
+    try {
+      const headers = useRequestHeaders(['host', 'x-forwarded-proto', 'x-forwarded-host'])
+      const host = headers['x-forwarded-host'] || headers.host
+      if (host) {
+        const proto = headers['x-forwarded-proto'] || 'https'
+        return `${proto}://${host}`
+      }
+    } catch {
+      // 客户端渲染时 useRequestHeaders 不可用，走下面的兜底
+    }
+
+    if (import.meta.client) return window.location.origin
+    return requestURL.origin
+  }
+
   const resolveOptions = () => {
     const value = typeof options === 'function' ? options() : unref(options)
     return value || {}
   }
 
-  /** 站点根地址：优先环境变量，否则用当前请求的 origin（SSR 阶段即可拿到） */
+  /** 站点根地址：优先环境变量，否则用真实对外域名 */
   function siteOrigin() {
-    const configured = String(config.public?.siteUrl || '').trim()
-    if (configured) return configured.replace(/\/+$/, '')
-    return requestURL.origin
+    return publicOrigin()
   }
 
   /** 相对路径图片补全为绝对地址；微信/抖音要求 og:image 必须可绝对访问 */
@@ -47,7 +71,8 @@ export function useShareMeta(options) {
   /** canonical 地址：优先取传入 url，否则取当前路由（去掉 hash 与 query） */
   function pageUrl(origin, customUrl) {
     if (customUrl) return absoluteImage(customUrl, origin)
-    return `${origin}${requestURL.pathname}`
+    const pathname = import.meta.client ? window.location.pathname : requestURL.pathname
+    return `${origin}${pathname}`
   }
 
   useHead(() => {

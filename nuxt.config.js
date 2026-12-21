@@ -51,8 +51,10 @@ export default defineNuxtConfig({
     },
     public: {
       siteName: '蜀杨兰园',
-      // 分享卡片 / canonical 需要绝对地址；部署时用 NUXT_SITE_URL 覆盖
-      siteUrl: ''
+      // 分享卡片 / canonical 需要绝对地址。
+      // EdgeOne 云函数回源时 useRequestURL() 会拿到内部域名，必须显式指定正式域名。
+      // 构建期读取 NUXT_PUBLIC_SITE_URL，未设置时用正式域名兜底。
+      siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'https://text.shuyanglanyuan.cn'
     }
   }
 })
