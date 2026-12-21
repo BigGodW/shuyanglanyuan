@@ -116,6 +116,9 @@ useShareMeta(() => ({
       </div>
     </section>
 
+    <!-- 后台配置的轮播图：无启用项时组件不渲染 -->
+    <HomeCarousel />
+
     <!-- 兰之四德 -->
     <section class="relative overflow-hidden bg-white/60">
       <!-- 装饰底纹 -->

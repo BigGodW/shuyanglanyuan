@@ -30,5 +30,7 @@ useShareMeta()
     <SiteFooter />
     <!-- 移动端底部导航：PC 端不显示 -->
     <MobileTabBar />
+    <!-- 全站悬浮客服电话：号码取自后台站点设置 -->
+    <PhoneContactButton />
   </div>
 </template>

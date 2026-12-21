@@ -34,6 +34,8 @@ export function defaultSiteSettings() {
     favicon: '/favicon.ico',
     seoTitle: '蜀杨兰园 · 蜀中兰韵，一叶知春',
     seoDescription: '蜀杨兰园坐落于四川，专注国兰引种、培育与兰文化传播，愿以一园兰草，与爱兰之人共享四时花信。',
+    // ICP 备案号（显示在页脚，需可后台修改）
+    icp: '蜀ICP备2026074663号',
     // 主题
     theme: 'empty-valley',
     // 首页
@@ -48,6 +50,8 @@ export function defaultSiteSettings() {
       secondaryText: '联系园主',
       secondaryTo: '/contact'
     },
+    // 首页轮播图：后台按顺序维护，status 为 disabled 时前台不展示
+    banners: [],
     features: [
       { title: '国兰培育', desc: '春兰、蕙兰、建兰、寒兰等传统名品的引种与驯化。', icon: 'flower-o' },
       { title: '兰文化传播', desc: '兰展、雅集、线上课堂，让更多人读懂一株兰。', icon: 'bookmark-o' },

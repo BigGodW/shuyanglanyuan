@@ -5,6 +5,7 @@ const siteName = computed(() => settings.value?.siteName || '蜀杨兰园')
 const logo = computed(() => settings.value?.logo || '/logo.png')
 const footer = computed(() => settings.value?.footer || {})
 const contact = computed(() => settings.value?.contact || {})
+const icp = computed(() => settings.value?.icp || '')
 
 const imageStyle = computed(() => {
   const url = footer.value?.image
@@ -96,7 +97,17 @@ const navs = [
       </div>
 
       <div class="relative z-10 px-4 py-5 text-center text-xs tracking-wide text-brand-200/70 md:px-6">
-        © {{ new Date().getFullYear() }} {{ footer.copyright || siteName }}
+        <p>© {{ new Date().getFullYear() }} {{ footer.copyright || siteName }}</p>
+        <p v-if="icp" class="mt-2">
+          <a
+            href="https://beian.miit.gov.cn/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="tap-text inline-flex items-center gap-1 transition-colors hover:text-cream"
+          >
+            {{ icp }}
+          </a>
+        </p>
       </div>
     </div>
   </footer>

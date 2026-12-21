@@ -45,6 +45,7 @@ function replaceForm(src) {
     if (!form[key] || typeof form[key] !== 'object' || Array.isArray(form[key])) form[key] = {}
   }
   form.features = Array.isArray(form.features) ? form.features : []
+  form.banners = Array.isArray(form.banners) ? form.banners : []
   form.about.milestones = Array.isArray(form.about.milestones) ? form.about.milestones : []
   form.about.info = Array.isArray(form.about.info) ? form.about.info : []
   form.about.story = Array.isArray(form.about.story) ? form.about.story : []
@@ -105,6 +106,33 @@ function addFeature() {
 function removeFeature(i) {
   form.features.splice(i, 1)
 }
+
+const bannerPicker = ref(false)
+const bannerIndex = ref(-1)
+
+function addBanner() {
+  form.banners.push({ title: '', subtitle: '', image: '', link: '', status: 'active' })
+}
+function removeBanner(i) {
+  form.banners.splice(i, 1)
+}
+function moveBanner(i, delta) {
+  const target = i + delta
+  if (target < 0 || target >= form.banners.length) return
+  const current = form.banners[i]
+  form.banners[i] = form.banners[target]
+  form.banners[target] = current
+}
+function openBannerPicker(i) {
+  bannerIndex.value = i
+  bannerPicker.value = true
+}
+function pickBannerImage(img) {
+  const banner = form.banners[bannerIndex.value]
+  if (banner) banner.image = img.url
+  bannerPicker.value = false
+}
+
 function addMilestone() {
   form.about.milestones.push({ year: '', text: '' })
 }
@@ -232,6 +260,57 @@ function removeInfo(i) {
             </div>
 
             <div class="space-y-3 rounded-lg border border-brand-100 p-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p class="text-xs font-medium text-brand-700">首页轮播图</p>
+                  <p class="mt-1 text-[11px] text-brand-800/50">按列表顺序展示，可上下调整；停用的轮播不会在前台出现。</p>
+                </div>
+                <van-button size="tiny" plain icon="plus" @click="addBanner">添加轮播</van-button>
+              </div>
+
+              <div v-if="!form.banners.length" class="rounded-lg bg-brand-50/40 px-3 py-5 text-center text-xs text-brand-800/50">
+                暂无轮播图，点击「添加轮播」开始配置
+              </div>
+
+              <div v-for="(b, i) in form.banners" :key="i" class="space-y-3 rounded-lg bg-brand-50/40 p-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-medium text-brand-700">第 {{ i + 1 }} 张</span>
+                  <div class="flex items-center gap-3 text-xs">
+                    <button type="button" :disabled="i === 0" class="disabled:opacity-30" @click="moveBanner(i, -1)">上移</button>
+                    <button type="button" :disabled="i === form.banners.length - 1" class="disabled:opacity-30" @click="moveBanner(i, 1)">下移</button>
+                    <button type="button" class="text-red-500" @click="removeBanner(i)">删除</button>
+                  </div>
+                </div>
+                <div class="grid gap-2 sm:grid-cols-2">
+                  <label class="block text-xs"><span class="mb-1 block text-brand-800/60">标题</span><input v-model="b.title" placeholder="轮播标题" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
+                  <label class="block text-xs"><span class="mb-1 block text-brand-800/60">副标题</span><input v-model="b.subtitle" placeholder="补充说明" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
+                </div>
+                <div class="grid gap-2 sm:grid-cols-[1fr_100px]">
+                  <label class="block text-xs"><span class="mb-1 block text-brand-800/60">跳转链接（站内路径或完整网址，留空不跳转）</span><input v-model="b.link" placeholder="/products 或 https://..." class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
+                  <label class="block text-xs"><span class="mb-1 block text-brand-800/60">状态</span>
+                    <select v-model="b.status" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400">
+                      <option value="active">启用</option>
+                      <option value="disabled">停用</option>
+                    </select>
+                  </label>
+                </div>
+                <div>
+                  <span class="mb-1 block text-xs text-brand-800/60">图片</span>
+                  <div class="flex items-start gap-3">
+                    <div class="flex h-20 w-32 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-brand-100 bg-white">
+                      <img v-if="b.image" :src="b.image" alt="轮播预览" class="h-full w-full object-cover" />
+                      <van-icon v-else name="photo-o" size="24" class="text-brand-300" />
+                    </div>
+                    <div class="min-w-0 flex-1 space-y-2">
+                      <input v-model="b.image" placeholder="图片地址" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" />
+                      <van-button size="tiny" plain icon="photograph" @click="openBannerPicker(i)">从素材库选择</van-button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-3 rounded-lg border border-brand-100 p-4">
               <div class="flex items-center justify-between">
                 <p class="text-xs font-medium text-brand-700">特色介绍卡片</p>
                 <van-button size="tiny" plain icon="plus" @click="addFeature">添加</van-button>
@@ -331,6 +410,7 @@ function removeInfo(i) {
             <label class="block text-xs"><span class="mb-1 block text-brand-800/60">页脚简介</span><textarea v-model="form.footer.slogan" rows="2" class="w-full rounded-lg border border-brand-100 px-2 py-2 text-sm outline-none focus:border-brand-400" /></label>
             <label class="block text-xs"><span class="mb-1 block text-brand-800/60">页脚背景图地址</span><input v-model="form.footer.image" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
             <label class="block text-xs"><span class="mb-1 block text-brand-800/60">版权文字</span><input v-model="form.footer.copyright" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
+            <label class="block text-xs"><span class="mb-1 block text-brand-800/60">ICP 备案号（显示在页脚）</span><input v-model="form.icp" placeholder="如：蜀ICP备2026074663号" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
             <label class="block text-xs"><span class="mb-1 block text-brand-800/60">SEO 标题</span><input v-model="form.seoTitle" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
             <label class="block text-xs"><span class="mb-1 block text-brand-800/60">SEO 描述</span><textarea v-model="form.seoDescription" rows="3" class="w-full rounded-lg border border-brand-100 px-2 py-2 text-sm outline-none focus:border-brand-400" /></label>
           </section>
@@ -354,5 +434,7 @@ function removeInfo(i) {
         </div>
       </section>
     </template>
+
+    <MediaPickerDialog v-if="isAdmin" v-model="bannerPicker" initial-prefix="uploads/banners/" @select="pickBannerImage" />
   </div>
 </template>

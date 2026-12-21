@@ -977,3 +977,104 @@ body {
     transition: none;
   }
 }
+
+/* ===== 悬浮客服电话 =====
+   移动端抬到底部导航之上，PC 端贴右下角；
+   配色跟随主题变量，换主题时无需额外调整。 */
+.phone-fab {
+  position: fixed;
+  right: 1rem;
+  bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (min-width: 768px) {
+  .phone-fab {
+    right: 1.5rem;
+    bottom: 1.5rem;
+  }
+}
+
+.phone-fab__body {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--gold-400) 55%, transparent);
+  color: var(--cream);
+  background: linear-gradient(145deg, var(--brand-500), var(--brand-700));
+  box-shadow: 0 10px 24px -10px rgba(29, 52, 42, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.phone-fab:hover .phone-fab__body {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -10px rgba(29, 52, 42, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.phone-fab:active .phone-fab__body {
+  transform: scale(0.94);
+}
+
+.phone-fab__icon {
+  position: relative;
+  font-size: 24px;
+}
+
+/* 轻微呼吸光圈，提示可点击；不拦截点击 */
+.phone-fab__pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--brand-500) 45%, transparent);
+  animation: phone-fab-pulse 2.4s ease-out infinite;
+  pointer-events: none;
+}
+
+@keyframes phone-fab-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  70%,
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+.phone-fab__label {
+  @apply rounded-full border border-brand-100 bg-cream/95 px-3 py-1.5 text-xs text-brand-800 shadow-sm backdrop-blur;
+  font-family: var(--font-serif);
+  opacity: 0;
+  transform: translateX(6px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  .phone-fab:hover .phone-fab__label,
+  .phone-fab:focus-visible .phone-fab__label {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phone-fab__pulse {
+    animation: none;
+  }
+  .phone-fab__body,
+  .phone-fab__label {
+    transition: none;
+  }
+}
