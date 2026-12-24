@@ -49,6 +49,10 @@ export default defineNuxtConfig({
       appId: '',
       appSecret: ''
     },
+    wechatMini: {
+      appId: '',
+      appSecret: ''
+    },
     public: {
       siteName: '蜀杨兰园',
       // 分享卡片 / canonical 需要绝对地址。

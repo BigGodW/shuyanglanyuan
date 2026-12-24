@@ -1,0 +1,42 @@
+<view wx:if="{{loading}}" class="state-box">加载中…</view>
+<view wx:elif="{{!news}}" class="state-box">
+  <text>文章不存在或已下线</text>
+  <view class="back-link" bindtap="goList">返回资讯列表</view>
+</view>
+
+<view wx:else class="page-wrap">
+  <view class="head card">
+    <view class="head-tags">
+      <text wx:if="{{news.category}}" class="tag tag-ink">{{news.category.name}}</text>
+    </view>
+    <text class="head-title serif">{{news.title}}</text>
+    <view class="head-meta">
+      <text wx:if="{{news.author}}">作者：{{news.author}}</text>
+      <text>{{dateText}}</text>
+      <text>{{news.view_count}} 浏览</text>
+    </view>
+  </view>
+
+  <image wx:if="{{news.cover}}" class="cover" src="{{news.cover}}" mode="widthFix" />
+
+  <view class="content-card card">
+    <rich-text class="article-body" nodes="{{news.content}}"></rich-text>
+  </view>
+
+  <view wx:if="{{news.tags.length}}" class="tag-row">
+    <text wx:for="{{news.tags}}" wx:key="id" class="tag tag-gold">{{item.name}}</text>
+  </view>
+
+  <view wx:if="{{related.length}}">
+    <view class="section-title"><text class="bar"></text><text>相关内容</text></view>
+    <view class="related-list">
+      <view class="related-item card" wx:for="{{related}}" wx:key="id" bindtap="goDetail" data-id="{{item.id}}">
+        <image wx:if="{{item.cover}}" class="related-cover" src="{{item.cover}}" mode="aspectFill" lazy-load />
+        <view class="related-info">
+          <text class="related-title">{{item.title}}</text>
+          <text class="related-date">{{item.dateText}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

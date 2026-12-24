@@ -1,0 +1,55 @@
+<view class="page-wrap">
+  <!-- 分类筛选 -->
+  <view class="filter-bar">
+    <text class="filter-label">分类</text>
+    <scroll-view class="filter-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+      <view class="filter-chips">
+        <view class="chip {{!category ? 'is-active' : ''}}" bindtap="selectCategory" data-id="">全部</view>
+        <view class="chip {{category == item.id ? 'is-active' : ''}}" wx:for="{{categories}}" wx:key="id" bindtap="selectCategory" data-id="{{item.id}}">{{item.name}}</view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 标签筛选 -->
+  <view wx:if="{{tags.length}}" class="filter-bar">
+    <text class="filter-label">标签</text>
+    <scroll-view class="filter-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+      <view class="filter-chips">
+        <view class="chip {{!tag ? 'is-active' : ''}}" bindtap="selectTag" data-id="">全部</view>
+        <view class="chip is-gold {{tag == item.id ? 'is-active' : ''}}" wx:for="{{tags}}" wx:key="id" bindtap="selectTag" data-id="{{item.id}}">{{item.name}}</view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 搜索 -->
+  <view class="search-bar">
+    <input class="search-input" value="{{keyword}}" placeholder="搜索资讯标题 / 摘要" confirm-type="search" bindinput="onKeywordInput" bindconfirm="applySearch" />
+    <view class="search-btn" bindtap="applySearch">搜索</view>
+  </view>
+
+  <!-- 统计 -->
+  <view class="stat-row">
+    <text>共 <text class="num">{{total}}</text> 篇<text wx:if="{{category || tag || appliedKeyword}}"> · 已筛选</text></text>
+    <text wx:if="{{category || tag || appliedKeyword}}" class="clear" bindtap="clearFilters">清除筛选</text>
+  </view>
+
+  <!-- 列表 -->
+  <view wx:if="{{loading}}" class="state-box">加载中…</view>
+  <view wx:elif="{{!items.length}}" class="state-box">暂无相关资讯</view>
+  <view wx:else class="news-list">
+    <view class="news-item card" wx:for="{{items}}" wx:key="id" bindtap="goDetail" data-id="{{item.id}}">
+      <image wx:if="{{item.cover}}" class="news-cover" src="{{item.cover}}" mode="aspectFill" lazy-load />
+      <view class="news-info">
+        <text class="news-title serif">{{item.title}}</text>
+        <text wx:if="{{item.summary}}" class="news-summary">{{item.summary}}</text>
+        <view class="news-meta">
+          <text wx:if="{{item.category}}" class="tag tag-gold">{{item.category.name}}</text>
+          <text class="news-date">{{item.dateText}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{loadingMore}}" class="state-box">加载中…</view>
+  <view wx:elif="{{page >= totalPages && items.length}}" class="end-tip">— 已显示全部 —</view>
+</view>

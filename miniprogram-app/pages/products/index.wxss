@@ -1,0 +1,20 @@
+.orchid-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18rpx; }
+.orchid-cover { position: relative; width: 100%; height: 300rpx; background: var(--brand-50); }
+.orchid-cover image { width: 100%; height: 100%; }
+.cover-ph {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 72rpx;
+  color: var(--brand-200);
+  font-family: "Songti SC", serif;
+}
+.cover-tag { position: absolute; left: 14rpx; top: 14rpx; }
+.orchid-info { padding: 18rpx 20rpx 22rpx; display: flex; flex-direction: column; }
+.orchid-name { font-size: 28rpx; font-weight: 600; color: var(--brand-900); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.orchid-summary { margin-top: 8rpx; font-size: 22rpx; color: rgba(40, 68, 54, 0.68); line-height: 1.6; height: 70rpx; overflow: hidden; }
+.orchid-meta { margin-top: 12rpx; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8rpx; }
+.stock-tag { font-size: 20rpx; color: var(--gold-600); background: rgba(201, 164, 92, 0.14); padding: 2rpx 10rpx; border-radius: 6rpx; }
+.end-tip { margin-top: 28rpx; text-align: center; font-size: 22rpx; color: rgba(40, 68, 54, 0.45); }

@@ -30,9 +30,13 @@ create table if not exists sym_users (
   nickname      text not null default '',
   role          text not null default 'user' check (role in ('admin', 'editor', 'user')),
   status        text not null default 'active' check (status in ('active', 'disabled')),
+  openid        text,
+  wx_nickname   text not null default '',
+  wx_avatar     text not null default '',
   created_at    timestamptz not null default now(),
   last_login_at timestamptz
 );
+create unique index if not exists sym_users_openid_uidx on sym_users (openid) where openid is not null;
 
 create table if not exists sym_sessions (
   sid           text primary key,

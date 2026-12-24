@@ -1,0 +1,99 @@
+<view class="page-home">
+  <!-- 顶部主视觉 -->
+  <view class="hero">
+    <image wx:if="{{hero.image}}" class="hero-bg" src="{{hero.image}}" mode="aspectFill" />
+    <view class="hero-mask"></view>
+    <view class="hero-inner">
+      <text class="hero-eyebrow">{{hero.eyebrow || 'SHUYANG ORCHID GARDEN'}}</text>
+      <text class="hero-title serif">{{hero.title || '蜀中兰韵'}}</text>
+      <text class="hero-accent serif">{{hero.titleAccent || '一叶知春'}}</text>
+      <text class="hero-desc">{{hero.desc}}</text>
+      <view class="hero-actions">
+        <view class="hero-btn primary" bindtap="goOrchids">{{hero.primaryText || '浏览兰花品种'}}</view>
+        <view class="hero-btn ghost" bindtap="goContact">{{hero.secondaryText || '联系园主'}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 首页轮播 -->
+  <view wx:if="{{banners.length}}" class="carousel-wrap">
+    <swiper class="carousel" autoplay="{{banners.length > 1}}" interval="4500" circular="{{banners.length > 1}}" indicator-dots="{{banners.length > 1}}" indicator-color="rgba(250,248,243,0.45)" indicator-active-color="#d8b877">
+      <swiper-item wx:for="{{banners}}" wx:key="index">
+        <view class="carousel-item" bindtap="onBannerTap" data-index="{{index}}">
+          <image class="carousel-img" src="{{item.image}}" mode="aspectFill" />
+          <view class="carousel-mask"></view>
+          <view class="carousel-text">
+            <text class="carousel-eyebrow">FEATURED</text>
+            <text class="carousel-title serif">{{item.title}}</text>
+            <text wx:if="{{item.subtitle}}" class="carousel-sub">{{item.subtitle}}</text>
+          </view>
+        </view>
+      </swiper-item>
+    </swiper>
+  </view>
+
+  <view class="page-wrap">
+    <!-- 特色 -->
+    <view wx:if="{{features.length}}" class="features">
+      <view class="feature" wx:for="{{features}}" wx:key="title">
+        <text class="feature-title serif">{{item.title}}</text>
+        <text class="feature-desc">{{item.desc}}</text>
+      </view>
+    </view>
+
+    <!-- 走进兰园 -->
+    <view wx:if="{{intro}}" class="intro-card card">
+      <view class="section-title" style="margin-top:0"><text class="bar"></text><text>{{intro.title || '走进兰园'}}</text></view>
+      <text class="intro-desc">{{intro.desc}}</text>
+      <view class="intro-links">
+        <text class="intro-link" bindtap="goAbout">兰园故事 ›</text>
+        <text class="intro-link" bindtap="goContact">联系我们 ›</text>
+      </view>
+    </view>
+
+    <!-- 精选品种 -->
+    <view wx:if="{{orchids.length}}">
+      <view class="section-title"><text class="bar"></text><text>精选品种</text></view>
+      <view class="orchid-grid">
+        <view class="orchid-card card" wx:for="{{orchids}}" wx:key="id" bindtap="goOrchidDetail" data-id="{{item.id}}">
+          <view class="orchid-cover">
+            <image wx:if="{{item.cover}}" src="{{item.cover}}" mode="aspectFill" lazy-load />
+            <view wx:else class="cover-ph">兰</view>
+            <text wx:if="{{item.category}}" class="tag tag-ink cover-tag">{{item.category.name}}</text>
+          </view>
+          <view class="orchid-info">
+            <text class="orchid-name serif">{{item.name}}</text>
+            <view class="orchid-meta">
+              <text class="price">{{item.priceLabel}}</text>
+              <text wx:if="{{item.type}}" class="tag tag-gold">{{item.type.name}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view class="more-row" bindtap="goOrchids">浏览全部品种 ›</view>
+    </view>
+
+    <!-- 最新资讯 -->
+    <view wx:if="{{news.length}}">
+      <view class="section-title"><text class="bar"></text><text>最新资讯</text></view>
+      <view class="news-list">
+        <view class="news-item card" wx:for="{{news}}" wx:key="id" bindtap="goNewsDetail" data-id="{{item.id}}">
+          <image wx:if="{{item.cover}}" class="news-cover" src="{{item.cover}}" mode="aspectFill" lazy-load />
+          <view class="news-info">
+            <text class="news-title serif">{{item.title}}</text>
+            <text wx:if="{{item.summary}}" class="news-summary">{{item.summary}}</text>
+            <text wx:if="{{item.category}}" class="tag tag-gold news-tag">{{item.category.name}}</text>
+          </view>
+        </view>
+      </view>
+      <view class="more-row" bindtap="goNews">更多资讯 ›</view>
+    </view>
+
+    <!-- 页脚 -->
+    <view wx:if="{{settings}}" class="footer">
+      <text class="footer-slogan serif">兰 · 以 香 远</text>
+      <text class="footer-copy">{{settings.footer.slogan}}</text>
+      <text class="footer-icp">{{settings.icp}}</text>
+    </view>
+  </view>
+</view>

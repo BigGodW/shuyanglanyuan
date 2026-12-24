@@ -1,0 +1,45 @@
+.banner {
+  padding: 40rpx 28rpx 36rpx;
+  border-radius: 24rpx;
+  background: linear-gradient(160deg, var(--brand-900), var(--brand-700));
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 24rpx;
+}
+.eyebrow { font-size: 20rpx; letter-spacing: 6rpx; color: var(--gold-500); }
+.banner-title { margin-top: 16rpx; font-size: 52rpx; font-weight: 600; color: var(--cream); }
+.banner-desc { margin-top: 16rpx; font-size: 26rpx; color: rgba(250, 248, 243, 0.82); line-height: 1.8; }
+
+.story-card { padding: 32rpx; }
+.story-body { display: flex; flex-direction: column; gap: 22rpx; }
+.story-p { font-size: 28rpx; line-height: 1.95; color: var(--brand-800); text-indent: 2em; }
+.quote {
+  margin-top: 28rpx;
+  padding: 20rpx 24rpx;
+  border-left: 6rpx solid var(--gold-500);
+  background: rgba(201, 164, 92, 0.08);
+  color: var(--brand-700);
+  font-size: 28rpx;
+  letter-spacing: 2rpx;
+}
+
+.timeline { border-left: 2rpx solid var(--brand-200); padding-left: 28rpx; display: flex; flex-direction: column; gap: 28rpx; }
+.milestone { position: relative; display: flex; flex-direction: column; }
+.milestone::before {
+  content: '';
+  position: absolute;
+  left: -35rpx;
+  top: 12rpx;
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  background: var(--gold-500);
+}
+.year { font-size: 30rpx; font-weight: 600; color: var(--brand-600); }
+.m-text { margin-top: 6rpx; font-size: 26rpx; color: rgba(40, 68, 54, 0.78); line-height: 1.8; }
+
+.info-list { padding: 8rpx 28rpx; }
+.info-row { display: flex; justify-content: space-between; padding: 22rpx 0; border-bottom: 1rpx solid var(--brand-100); }
+.info-row:last-child { border-bottom: none; }
+.info-label { font-size: 26rpx; color: rgba(40, 68, 54, 0.6); }
+.info-value { font-size: 26rpx; color: var(--brand-900); }

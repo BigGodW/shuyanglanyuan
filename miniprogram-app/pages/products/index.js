@@ -1,0 +1,119 @@
+const { request, toastError, priceLabel, getSession } = require('../../utils/request.js')
+
+const PAGE_SIZE = 12
+
+Page({
+  data: {
+    categories: [],
+    types: [],
+    category: '',
+    type: '',
+    keyword: '',
+    appliedKeyword: '',
+    items: [],
+    total: 0,
+    page: 1,
+    totalPages: 1,
+    loading: true,
+    loadingMore: false
+  },
+
+  onShow() {
+    const { sid } = getSession()
+    if (sid !== this._lastSid) {
+      this._lastSid = sid
+      if (this.data.items) this.loadList(1)
+    }
+  },
+
+  onLoad(options) {
+    this._lastSid = getSession().sid
+    Promise.all([
+      request('/api/orchids/categories'),
+      request('/api/orchids/types')
+    ]).then(([c, t]) => {
+      this.setData({ categories: c.categories || [], types: t.types || [] })
+    }).catch(() => {})
+    this.setData({
+      category: options.category || '',
+      type: options.type || ''
+    })
+    this.loadList(1)
+  },
+
+  onPullDownRefresh() {
+    this.loadList(1).finally(() => wx.stopPullDownRefresh())
+  },
+
+  onReachBottom() {
+    if (this.data.page < this.data.totalPages && !this.data.loadingMore) {
+      this.loadList(this.data.page + 1)
+    }
+  },
+
+  onShareAppMessage() {
+    return { title: '兰花品种 · 蜀杨兰园', path: '/pages/products/index' }
+  },
+
+  async loadList(page) {
+    if (page === 1) this.setData({ loading: true })
+    else this.setData({ loadingMore: true })
+    try {
+      const res = await request('/api/orchids', {
+        page,
+        pageSize: PAGE_SIZE,
+        category: this.data.category || undefined,
+        type: this.data.type || undefined,
+        q: this.data.appliedKeyword || undefined
+      })
+      const incoming = (res.items || []).map((o) => ({ ...o, priceLabel: priceLabel(o) }))
+      const totalPages = Math.max(1, Math.ceil((res.total || 0) / PAGE_SIZE))
+      this.setData({
+        items: page === 1 ? incoming : this.data.items.concat(incoming),
+        total: res.total || 0,
+        page,
+        totalPages,
+        loading: false,
+        loadingMore: false
+      })
+    } catch (err) {
+      this.setData({ loading: false, loadingMore: false })
+      toastError(err, '列表加载失败')
+    }
+  },
+
+  onKeywordInput(e) {
+    this.setData({ keyword: e.detail.value })
+  },
+
+  applySearch() {
+    this.setData({ appliedKeyword: this.data.keyword.trim() })
+    this.loadList(1)
+  },
+
+  clearSearch() {
+    this.setData({ keyword: '', appliedKeyword: '' })
+    this.loadList(1)
+  },
+
+  selectCategory(e) {
+    const id = e.currentTarget.dataset.id || ''
+    this.setData({ category: this.data.category === id && id ? '' : id })
+    this.loadList(1)
+  },
+
+  selectType(e) {
+    const id = e.currentTarget.dataset.id || ''
+    this.setData({ type: this.data.type === id && id ? '' : id })
+    this.loadList(1)
+  },
+
+  clearFilters() {
+    this.setData({ category: '', type: '', keyword: '', appliedKeyword: '' })
+    this.loadList(1)
+  },
+
+  goDetail(e) {
+    wx.navigateTo({ url: '/pages/products/detail?id=' + e.currentTarget.dataset.id })
+  }
+})

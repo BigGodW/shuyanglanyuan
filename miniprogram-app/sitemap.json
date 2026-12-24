@@ -1,0 +1,4 @@
+{
+  "desc": "蜀杨兰园只读展示小程序",
+  "rules": [{ "action": "allow", "page": "*" }]
+}

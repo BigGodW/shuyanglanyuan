@@ -1,0 +1,9 @@
+.news-list { display: flex; flex-direction: column; gap: 18rpx; }
+.news-item { display: flex; padding: 18rpx; gap: 20rpx; align-items: stretch; }
+.news-cover { width: 200rpx; height: 150rpx; border-radius: 14rpx; flex-shrink: 0; background: var(--brand-50); }
+.news-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
+.news-title { font-size: 30rpx; font-weight: 600; color: var(--brand-900); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.news-summary { margin-top: 8rpx; font-size: 22rpx; color: rgba(40, 68, 54, 0.68); line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.news-meta { margin-top: 12rpx; display: flex; align-items: center; justify-content: space-between; }
+.news-date { font-size: 20rpx; color: rgba(40, 68, 54, 0.5); }
+.end-tip { margin-top: 28rpx; text-align: center; font-size: 22rpx; color: rgba(40, 68, 54, 0.45); }

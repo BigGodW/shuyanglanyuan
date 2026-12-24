@@ -1,0 +1,61 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/about/about",
+    "pages/products/index",
+    "pages/products/detail",
+    "pages/news/index",
+    "pages/news/detail",
+    "pages/contact/contact",
+    "pages/account/account"
+  ],
+  "window": {
+    "navigationBarTitleText": "蜀杨兰园",
+    "navigationBarBackgroundColor": "#1d342a",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#faf8f3",
+    "backgroundTextStyle": "dark",
+    "enablePullDownRefresh": false
+  },
+  "tabBar": {
+    "color": "#8a9a90",
+    "selectedColor": "#3c6a50",
+    "backgroundColor": "#faf8f3",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页",
+        "iconPath": "assets/tabbar/home-idle.png",
+        "selectedIconPath": "assets/tabbar/home-active.png"
+      },
+      {
+        "pagePath": "pages/products/index",
+        "text": "品种",
+        "iconPath": "assets/tabbar/flower-idle.png",
+        "selectedIconPath": "assets/tabbar/flower-active.png"
+      },
+      {
+        "pagePath": "pages/news/index",
+        "text": "资讯",
+        "iconPath": "assets/tabbar/news-idle.png",
+        "selectedIconPath": "assets/tabbar/news-active.png"
+      },
+      {
+        "pagePath": "pages/contact/contact",
+        "text": "联系",
+        "iconPath": "assets/tabbar/contact-idle.png",
+        "selectedIconPath": "assets/tabbar/contact-active.png"
+      },
+      {
+        "pagePath": "pages/account/account",
+        "text": "我的",
+        "iconPath": "assets/tabbar/mine-idle.png",
+        "selectedIconPath": "assets/tabbar/mine-active.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

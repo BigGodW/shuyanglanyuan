@@ -29,12 +29,17 @@ function writeSessionCookie(event, sid) {
   })
 }
 
+/** 读取会话 sid：优先 Cookie（网页），兼容自定义请求头 X-Session-Sid（小程序） */
+export function getSessionSid(event) {
+  return getCookie(event, SESSION_COOKIE) || getRequestHeader(event, 'x-session-sid') || ''
+}
+
 /**
  * 读取当前请求的会话（游客也有会话，用于在线统计）
  * 返回 { sid, user } 或 null
  */
 export async function loadSession(event) {
-  const sid = getCookie(event, SESSION_COOKIE)
+  const sid = getSessionSid(event)
   if (!sid) return null
 
   const { rows } = await dbQuery(
@@ -120,7 +125,7 @@ export async function createGuestSession(event, path) {
 
 /** 登录后把当前会话绑定到用户（保留原有游客 sid，在线统计不会重复计数） */
 export async function bindSessionToUser(event, user) {
-  const sid = getCookie(event, SESSION_COOKIE) || crypto.randomBytes(24).toString('hex')
+  const sid = getSessionSid(event) || crypto.randomBytes(24).toString('hex')
 
   const ua = requestUA(event)
   const { device, client } = detectClientInfo(ua)
@@ -145,7 +150,7 @@ export async function bindSessionToUser(event, user) {
 
 /** 退出登录：保留 sid 作为游客会话，便于继续统计 */
 export async function clearUserSession(event) {
-  const sid = getCookie(event, SESSION_COOKIE)
+  const sid = getSessionSid(event)
   if (!sid) return
 
   await dbQuery(

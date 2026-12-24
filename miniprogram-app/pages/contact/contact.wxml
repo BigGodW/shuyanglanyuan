@@ -1,0 +1,38 @@
+<view class="page-wrap" wx:if="{{contact}}">
+  <view class="banner">
+    <text class="eyebrow">{{contact.eyebrow || 'CONTACT'}}</text>
+    <text class="banner-title serif">{{contact.title || '联系我们'}}</text>
+    <text class="banner-desc">{{contact.desc}}</text>
+  </view>
+
+  <view class="contact-card card">
+    <view class="row" wx:if="{{contact.address}}" bindtap="copyText" data-value="{{contact.address}}">
+      <text class="row-label">地址</text>
+      <text class="row-value">{{contact.address}}</text>
+      <text class="row-action">复制</text>
+    </view>
+    <view class="row" wx:if="{{contact.phone}}" bindtap="callPhone">
+      <text class="row-label">电话</text>
+      <text class="row-value">{{contact.phone}}</text>
+      <text class="row-action">拨打</text>
+    </view>
+    <view class="row" wx:if="{{contact.email && contact.email != '待补充'}}" bindtap="copyText" data-value="{{contact.email}}">
+      <text class="row-label">邮箱</text>
+      <text class="row-value">{{contact.email}}</text>
+      <text class="row-action">复制</text>
+    </view>
+    <view class="row" wx:if="{{contact.wechat}}" bindtap="copyText" data-value="{{contact.wechat}}">
+      <text class="row-label">微信</text>
+      <text class="row-value">{{contact.wechat}}</text>
+      <text class="row-action">复制</text>
+    </view>
+    <view class="row" wx:if="{{contact.visitNote}}">
+      <text class="row-label">参观</text>
+      <text class="row-value">{{contact.visitNote}}</text>
+    </view>
+  </view>
+
+  <view class="call-btn" wx:if="{{contact.phone}}" bindtap="callPhone">一键拨打园主电话</view>
+
+  <view wx:if="{{contact.notice}}" class="notice">{{contact.notice}}</view>
+</view>

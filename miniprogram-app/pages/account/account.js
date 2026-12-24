@@ -1,0 +1,70 @@
+const { request, toastError, getSession, setSession, clearSession, loginByWechat, bindWechatAccount, isStaff } = require('../../utils/request.js')
+
+Page({
+  data: {
+    user: null,
+    isStaff: false,
+    roleLabel: '',
+    loginLoading: false,
+    bindLoading: false,
+    username: '',
+    password: ''
+  },
+
+  onShow() {
+    const { user } = getSession()
+    this.applyUser(user)
+  },
+
+  applyUser(user) {
+    const staff = isStaff(user)
+    const roleLabel = staff ? (user.role === 'admin' ? '管理员' : '编辑') : (user ? '兰友' : '')
+    this.setData({ user, isStaff: staff, roleLabel })
+  },
+
+  onWechatLogin() {
+    if (this.data.loginLoading) return
+    this.setData({ loginLoading: true })
+    loginByWechat()
+      .then((res) => {
+        this.applyUser(res.user)
+        wx.showToast({ title: '登录成功', icon: 'success' })
+      })
+      .catch((err) => toastError(err, '微信登录失败'))
+      .finally(() => this.setData({ loginLoading: false }))
+  },
+
+  onBind() {
+    const { username, password } = this.data
+    if (!username.trim() || !password) {
+      wx.showToast({ title: '请输入账号和密码', icon: 'none' })
+      return
+    }
+    this.setData({ bindLoading: true })
+    bindWechatAccount(username.trim(), password)
+      .then((res) => {
+        this.setData({ username: '', password: '' })
+        this.applyUser(res.user)
+        wx.showToast({ title: '绑定成功', icon: 'success' })
+      })
+      .catch((err) => toastError(err, '绑定失败'))
+      .finally(() => this.setData({ bindLoading: false }))
+  },
+
+  onLogout() {
+    request('/api/auth/logout', {}, 'POST')
+      .catch(() => {})
+      .finally(() => {
+        clearSession()
+        this.applyUser(null)
+        wx.showToast({ title: '已退出', icon: 'none' })
+      })
+  },
+
+  onUsernameInput(e) { this.setData({ username: e.detail.value }) },
+  onPasswordInput(e) { this.setData({ password: e.detail.value }) },
+
+  onShareAppMessage() {
+    return { title: '蜀杨兰园 · 我的', path: '/pages/index/index' }
+  }
+})

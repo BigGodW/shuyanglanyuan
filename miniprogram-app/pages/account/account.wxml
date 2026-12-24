@@ -1,0 +1,43 @@
+<view class="page-wrap">
+  <view class="banner">
+    <text class="eyebrow">ACCOUNT</text>
+    <text class="banner-title serif">我的兰园</text>
+    <text class="banner-desc">微信一键登录，浏览与园主互动；编辑 / 管理员账号绑定后可以查看库存等内部数据。</text>
+  </view>
+
+  <!-- 已登录状态 -->
+  <view wx:if="{{user}}" class="profile card">
+    <view class="profile-head">
+      <view class="avatar">
+        <image wx:if="{{user.avatar}}" src="{{user.avatar}}" mode="aspectFill" />
+        <text wx:else class="avatar-ph serif">兰</text>
+      </view>
+      <view class="profile-info">
+        <text class="nickname">{{user.nickname || '微信用户'}}</text>
+        <text class="role-tag {{isStaff ? 'is-staff' : ''}}">{{roleLabel}}</text>
+      </view>
+    </view>
+    <view class="profile-tip" wx:if="{{isStaff}}">已解锁编辑 / 管理员视图：品种列表与详情将显示库存与库位。</view>
+    <view class="profile-btn ghost" bindtap="onLogout">退出登录</view>
+  </view>
+
+  <!-- 未登录 -->
+  <view wx:else class="login-card card">
+    <view class="login-title serif">欢迎来到蜀杨兰园</view>
+    <view class="login-desc">使用微信登录，无需注册；普通访客可正常浏览全部公开内容。</view>
+    <button class="wx-btn" loading="{{loginLoading}}" disabled="{{loginLoading}}" bindtap="onWechatLogin">
+      微信一键登录
+    </button>
+  </view>
+
+  <!-- 绑定后台账号（仅已登录的普通用户显示） -->
+  <view wx:if="{{user && !isStaff}}" class="bind-card card">
+    <view class="bind-title">绑定官网账号</view>
+    <view class="bind-desc">编辑 / 管理员可在此输入官网账号密码，绑定后微信登录即获得对应权限。</view>
+    <input class="field" placeholder="官网账号" value="{{username}}" bindinput="onUsernameInput" />
+    <input class="field" placeholder="密码" password value="{{password}}" bindinput="onPasswordInput" />
+    <view class="profile-btn primary" loading="{{bindLoading}}" bindtap="onBind">绑定账号</view>
+  </view>
+
+  <view class="notice">登录仅用于身份识别，本端不提供下单与支付功能。</view>
+</view>

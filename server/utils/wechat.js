@@ -16,6 +16,39 @@ export function isWechatConfigured() {
   return Boolean(config.wechat?.appId && config.wechat?.appSecret)
 }
 
+export function isWechatMiniConfigured() {
+  const config = useRuntimeConfig()
+  return Boolean(config.wechatMini?.appId && config.wechatMini?.appSecret)
+}
+
+/** 小程序 wx.login 的 code 换取 openid / session_key（jscode2session） */
+export async function wechatMiniCode2Session(code) {
+  const config = useRuntimeConfig()
+  const { appId, appSecret } = config.wechatMini || {}
+  if (!appId || !appSecret) {
+    throw new Error('小程序微信登录未配置')
+  }
+  const jsCode = String(code || '').trim()
+  if (!jsCode) {
+    throw new Error('缺少微信登录 code')
+  }
+
+  const url =
+    'https://api.weixin.qq.com/sns/jscode2session' +
+    `?appid=${encodeURIComponent(appId)}` +
+    `&secret=${encodeURIComponent(appSecret)}` +
+    `&js_code=${encodeURIComponent(jsCode)}` +
+    '&grant_type=authorization_code'
+  const data = await (await fetch(url)).json()
+  if (data.errcode) {
+    throw new Error(`微信登录失败：${data.errcode} ${data.errmsg || ''}`)
+  }
+  if (!data.openid) {
+    throw new Error('微信登录失败：未获取到 openid')
+  }
+  return { openid: String(data.openid), unionid: data.unionid || '' }
+}
+
 async function getAccessToken() {
   const config = useRuntimeConfig()
   const { appId, appSecret } = config.wechat || {}

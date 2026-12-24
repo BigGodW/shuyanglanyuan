@@ -1,0 +1,37 @@
+<view class="page-wrap" wx:if="{{about}}">
+  <view class="banner">
+    <text class="eyebrow">{{about.eyebrow || 'ABOUT US'}}</text>
+    <text class="banner-title serif">{{about.title || '兰园故事'}}</text>
+    <text class="banner-desc">{{about.desc}}</text>
+  </view>
+
+  <!-- 园史正文 -->
+  <view class="story-card card">
+    <view class="story-body">
+      <text class="story-p" wx:for="{{about.story}}" wx:key="*this">{{item}}</text>
+    </view>
+    <view class="quote serif">以兰为媒，以文化为魂。</view>
+  </view>
+
+  <!-- 兰园纪事 -->
+  <view wx:if="{{about.milestones.length}}">
+    <view class="section-title"><text class="bar"></text><text>兰园纪事</text></view>
+    <view class="timeline">
+      <view class="milestone" wx:for="{{about.milestones}}" wx:key="year">
+        <text class="year serif">{{item.year}}</text>
+        <text class="m-text">{{item.text}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 兰园信息 -->
+  <view wx:if="{{about.info.length}}">
+    <view class="section-title"><text class="bar"></text><text>兰园信息</text></view>
+    <view class="info-list card">
+      <view class="info-row" wx:for="{{about.info}}" wx:key="label">
+        <text class="info-label">{{item.label}}</text>
+        <text class="info-value">{{item.value}}</text>
+      </view>
+    </view>
+  </view>
+</view>

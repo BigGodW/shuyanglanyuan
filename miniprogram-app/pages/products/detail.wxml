@@ -1,0 +1,97 @@
+<view wx:if="{{loading}}" class="state-box">加载中…</view>
+<view wx:elif="{{!orchid}}" class="state-box">
+  <text>品种不存在或已下架</text>
+  <view class="back-link" bindtap="goList">返回品种列表</view>
+</view>
+
+<view wx:else class="page-wrap">
+  <!-- 图库 -->
+  <view class="gallery">
+    <swiper wx:if="{{images.length}}" class="gallery-swiper" indicator-dots="{{false}}" bindchange="onSwipeChange" bindtap="onPreviewImage">
+      <swiper-item wx:for="{{images}}" wx:key="*this">
+        <image class="gallery-img" src="{{item}}" mode="aspectFill" />
+      </swiper-item>
+    </swiper>
+    <view wx:else class="gallery-empty serif">兰</view>
+    <text wx:if="{{images.length > 1}}" class="gallery-count">{{activeIndex + 1}} / {{images.length}}</text>
+  </view>
+
+  <!-- 标签与名称 -->
+  <view class="head">
+    <view class="head-tags">
+      <text wx:if="{{orchid.category}}" class="tag tag-ink">{{orchid.category.name}}</text>
+      <text wx:if="{{orchid.type}}" class="tag tag-gold">{{orchid.type.name}}</text>
+    </view>
+    <text class="head-name serif">{{orchid.name}}</text>
+    <text wx:if="{{orchid.summary}}" class="head-summary">{{orchid.summary}}</text>
+  </view>
+
+  <!-- 价格与咨询 -->
+  <view class="price-card card">
+    <view class="price-row">
+      <view>
+        <text class="price-label">参考价格</text>
+        <text class="price-value">{{priceText}}</text>
+      </view>
+      <text class="tag tag-paper">价格面议 · 到园看苗</text>
+    </view>
+    <view class="action-row">
+      <view class="action-btn primary" bindtap="callConsult">电话咨询 / 订购</view>
+      <view class="action-btn ghost" bindtap="goList">返回列表</view>
+    </view>
+    <text class="price-note">价格与货况以实际沟通为准，支持到园看苗与视频看样。</text>
+  </view>
+
+  <!-- 库存信息（仅编辑 / 管理员登录后可见） -->
+  <view wx:if="{{orchid.stock != null || stockLocations.length}}" class="stock-card card">
+    <view class="section-title" style="margin-top:0"><text class="bar"></text><text>库存信息</text></view>
+    <view wx:if="{{orchid.stock != null}}" class="stock-row">
+      <text class="stock-label">当前库存</text>
+      <text class="stock-value">{{orchid.stock}} 株</text>
+    </view>
+    <view wx:for="{{stockLocations}}" wx:key="id" class="stock-group">
+      <text class="stock-group-name">{{item.name}}</text>
+      <view wx:for="{{item.rows}}" wx:for-item="r" wx:key="id" class="stock-row">
+        <text class="stock-label">{{r.name}} · 第{{r.rowNo}}排</text>
+        <text class="stock-value">{{r.quantity}} 株</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 元信息 -->
+  <view class="meta-row">
+    <text>{{orchid.view_count}} 次浏览</text>
+    <text>上架于 {{dateText}}</text>
+  </view>
+
+  <!-- 养护小贴士 -->
+  <view class="tip">
+    <text class="tip-seal serif">雅</text>
+    <text class="tip-text">国兰喜阴通风，忌强光直晒；浇水以「见干见湿、宁干勿湿」为要，春秋生长期可略施薄肥。</text>
+  </view>
+
+  <!-- 品种详情 -->
+  <view wx:if="{{orchid.content}}">
+    <view class="section-title"><text class="bar"></text><text>品种详情</text></view>
+    <view class="content-card card">
+      <rich-text class="article-body" nodes="{{orchid.content}}"></rich-text>
+    </view>
+  </view>
+
+  <!-- 相似品种 -->
+  <view wx:if="{{related.length}}">
+    <view class="section-title"><text class="bar"></text><text>相似品种</text></view>
+    <view class="related-grid">
+      <view class="related-card card" wx:for="{{related}}" wx:key="id" bindtap="goDetail" data-id="{{item.id}}">
+        <view class="related-cover">
+          <image wx:if="{{item.cover}}" src="{{item.cover}}" mode="aspectFill" lazy-load />
+          <view wx:else class="cover-ph">兰</view>
+        </view>
+        <view class="related-info">
+          <text class="related-name">{{item.name}}</text>
+          <text class="related-price">{{item.priceLabel}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>
