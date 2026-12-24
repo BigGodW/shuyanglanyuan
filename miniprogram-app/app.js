@@ -23,5 +23,10 @@ App({
       this.globalData.settings = settings
       return settings
     })
+  },
+
+  /** 小程序管理设置（来自后台「小程序管理」） */
+  getMiniSettings() {
+    return (this.globalData.settings && this.globalData.settings.miniProgram) || {}
   }
 })

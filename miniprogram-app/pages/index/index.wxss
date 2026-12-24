@@ -1,3 +1,8 @@
+.home-notice {
+  background: rgba(201, 164, 92, 0.16); color: var(--gold-600);
+  padding: 16rpx 28rpx; font-size: 23rpx; line-height: 1.6; text-align: center;
+}
+
 .hero {
   position: relative;
   min-height: 560rpx;

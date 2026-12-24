@@ -6,6 +6,10 @@
  * 返回 { ok, sid, user }
  */
 export default defineEventHandler(async (event) => {
+  const settings = await getSiteSettings()
+  if (settings.miniProgram?.wechatLoginEnabled === false) {
+    throw createError({ statusCode: 403, message: '微信登录已暂时关闭，请稍后再试' })
+  }
   if (!isWechatMiniConfigured()) {
     throw createError({ statusCode: 503, message: '小程序微信登录尚未配置，请联系园主' })
   }

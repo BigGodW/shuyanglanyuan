@@ -1,4 +1,5 @@
 <view class="page-home">
+  <view wx:if="{{mini.notice}}" class="home-notice">{{mini.notice}}</view>
   <!-- 顶部主视觉 -->
   <view class="hero">
     <image wx:if="{{hero.image}}" class="hero-bg" src="{{hero.image}}" mode="aspectFill" />

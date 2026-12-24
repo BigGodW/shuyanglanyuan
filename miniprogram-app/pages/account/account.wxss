@@ -29,6 +29,21 @@
   margin-top: 22rpx; padding: 16rpx 18rpx; border-radius: 12rpx;
   background: rgba(201, 164, 92, 0.1); font-size: 22rpx; color: var(--gold-600); line-height: 1.6;
 }
+.openid-row {
+  margin-top: 20rpx; padding: 16rpx 18rpx; border-radius: 12rpx; background: var(--brand-50);
+  display: flex; flex-direction: column; gap: 6rpx;
+}
+.openid-label { font-size: 20rpx; color: rgba(40, 68, 54, 0.55); }
+.openid-value { font-size: 20rpx; font-family: monospace; color: var(--brand-800); word-break: break-all; }
+.openid-copy { font-size: 20rpx; color: var(--brand-600); }
+.login-disabled {
+  margin-top: 28rpx; height: 84rpx; line-height: 84rpx; border-radius: 12rpx;
+  text-align: center; background: var(--brand-50); color: rgba(40, 68, 54, 0.5); font-size: 26rpx;
+}
+.notice-bar {
+  margin-bottom: 18rpx; padding: 16rpx 20rpx; border-radius: 12rpx;
+  background: rgba(201, 164, 92, 0.14); color: var(--gold-600); font-size: 23rpx; line-height: 1.6;
+}
 
 .login-title { font-size: 34rpx; font-weight: 600; color: var(--brand-900); }
 .login-desc { margin-top: 10rpx; font-size: 24rpx; color: rgba(40, 68, 54, 0.68); line-height: 1.6; }

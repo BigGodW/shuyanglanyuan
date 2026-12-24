@@ -15,7 +15,8 @@ Page({
     page: 1,
     totalPages: 1,
     loading: true,
-    loadingMore: false
+    loadingMore: false,
+    showStock: true
   },
 
   onShow() {
@@ -28,6 +29,8 @@ Page({
 
   onLoad(options) {
     this._lastSid = getSession().sid
+    const mini = getApp().getMiniSettings()
+    if (mini.showStock !== undefined) this.setData({ showStock: mini.showStock !== false })
     Promise.all([
       request('/api/orchids/categories'),
       request('/api/orchids/types')
@@ -59,6 +62,8 @@ Page({
     if (page === 1) this.setData({ loading: true })
     else this.setData({ loadingMore: true })
     try {
+      const mini = getApp().getMiniSettings()
+      if (mini.showStock !== undefined) this.setData({ showStock: mini.showStock !== false })
       const res = await request('/api/orchids', {
         page,
         pageSize: PAGE_SIZE,

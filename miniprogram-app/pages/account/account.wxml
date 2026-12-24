@@ -1,8 +1,10 @@
 <view class="page-wrap">
+  <view wx:if="{{mini.notice}}" class="notice-bar">{{mini.notice}}</view>
+
   <view class="banner">
     <text class="eyebrow">ACCOUNT</text>
-    <text class="banner-title serif">我的兰园</text>
-    <text class="banner-desc">微信一键登录，浏览与园主互动；编辑 / 管理员账号绑定后可以查看库存等内部数据。</text>
+    <text class="banner-title serif">{{mini.name || '我的兰园'}}</text>
+    <text class="banner-desc">{{mini.intro || '微信一键登录，浏览与园主互动；编辑 / 管理员账号绑定后可以查看库存等内部数据。'}}</text>
   </view>
 
   <!-- 已登录状态 -->
@@ -18,16 +20,22 @@
       </view>
     </view>
     <view class="profile-tip" wx:if="{{isStaff}}">已解锁编辑 / 管理员视图：品种列表与详情将显示库存与库位。</view>
+    <view wx:if="{{user.openid}}" class="openid-row" bindtap="copyOpenid">
+      <text class="openid-label">微信标识（供管理员绑定权限）</text>
+      <text class="openid-value">{{user.openid}}</text>
+      <text class="openid-copy">复制</text>
+    </view>
     <view class="profile-btn ghost" bindtap="onLogout">退出登录</view>
   </view>
 
   <!-- 未登录 -->
   <view wx:else class="login-card card">
-    <view class="login-title serif">欢迎来到蜀杨兰园</view>
+    <view class="login-title serif">欢迎来到{{mini.name || '蜀杨兰园'}}</view>
     <view class="login-desc">使用微信登录，无需注册；普通访客可正常浏览全部公开内容。</view>
-    <button class="wx-btn" loading="{{loginLoading}}" disabled="{{loginLoading}}" bindtap="onWechatLogin">
+    <button wx:if="{{wechatLoginEnabled}}" class="wx-btn" loading="{{loginLoading}}" disabled="{{loginLoading}}" bindtap="onWechatLogin">
       微信一键登录
     </button>
+    <view wx:else class="login-disabled">微信登录暂未开放，敬请期待</view>
   </view>
 
   <!-- 绑定后台账号（仅已登录的普通用户显示） -->

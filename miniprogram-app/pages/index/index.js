@@ -3,6 +3,7 @@ const { request, toastError, priceLabel } = require('../../utils/request.js')
 Page({
   data: {
     settings: null,
+    mini: {},
     banners: [],
     hero: null,
     features: [],
@@ -41,6 +42,7 @@ Page({
       const orchids = (orchidRes.items || []).map((o) => ({ ...o, priceLabel: priceLabel(o) }))
       this.setData({
         settings,
+        mini: settings.miniProgram || {},
         hero: settings.hero || null,
         banners: (settings.banners || [])
           .filter((b) => b.image && b.status !== 'disabled')

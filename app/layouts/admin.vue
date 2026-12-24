@@ -8,6 +8,7 @@ const ALL_NAVS = [
   { label: '仓库管理', to: '/admin/warehouse', icon: 'shop-o', roles: ['admin', 'editor'] },
   { label: '素材库', to: '/admin/media', icon: 'photo-o', roles: ['admin', 'editor'] },
   { label: '用户管理', to: '/admin/users', icon: 'friends-o', roles: ['admin'] },
+  { label: '小程序管理', to: '/admin/miniprogram', icon: 'wap-home-o', roles: ['admin'] },
   { label: '站点设置', to: '/admin/settings', icon: 'setting-o', roles: ['admin'] }
 ]
 

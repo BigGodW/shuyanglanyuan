@@ -117,6 +117,17 @@ export function defaultSiteSettings() {
       slogan: '蜀中兰韵，一叶知春。专注国兰培育与兰文化传播，愿以一方兰园，静候知音。',
       image: 'https://img.shuyanglanyuan.cn/uploads/web/1797490089647-31693237.webp',
       copyright: '蜀杨兰园 · 保留所有权利'
+    },
+    // 微信小程序管理设置
+    miniProgram: {
+      name: '蜀杨兰园',
+      intro: '微信一键登录，浏览兰花品种与园区资讯；编辑 / 管理员绑定官网账号后可查看库存等内部数据。',
+      shareTitle: '蜀杨兰园 · 蜀中兰韵，一叶知春',
+      notice: '',
+      wechatLoginEnabled: true,
+      showPhoneConsult: true,
+      showStock: true,
+      contactTip: ''
     }
   }
 }

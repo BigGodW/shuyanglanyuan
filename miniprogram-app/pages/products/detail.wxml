@@ -36,14 +36,14 @@
       <text class="tag tag-paper">价格面议 · 到园看苗</text>
     </view>
     <view class="action-row">
-      <view class="action-btn primary" bindtap="callConsult">电话咨询 / 订购</view>
-      <view class="action-btn ghost" bindtap="goList">返回列表</view>
+      <view wx:if="{{showPhoneConsult}}" class="action-btn primary" bindtap="callConsult">电话咨询 / 订购</view>
+      <view class="action-btn {{showPhoneConsult ? 'ghost' : 'primary'}}" bindtap="goList">返回列表</view>
     </view>
-    <text class="price-note">价格与货况以实际沟通为准，支持到园看苗与视频看样。</text>
+    <text class="price-note">{{contactTip || '价格与货况以实际沟通为准，支持到园看苗与视频看样。'}}</text>
   </view>
 
-  <!-- 库存信息（仅编辑 / 管理员登录后可见） -->
-  <view wx:if="{{orchid.stock != null || stockLocations.length}}" class="stock-card card">
+  <!-- 库存信息（仅编辑 / 管理员登录后可见，且后台开启库存显示） -->
+  <view wx:if="{{showStock && (orchid.stock != null || stockLocations.length)}}" class="stock-card card">
     <view class="section-title" style="margin-top:0"><text class="bar"></text><text>库存信息</text></view>
     <view wx:if="{{orchid.stock != null}}" class="stock-row">
       <text class="stock-label">当前库存</text>

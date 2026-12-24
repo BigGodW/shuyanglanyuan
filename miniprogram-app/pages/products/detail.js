@@ -10,6 +10,9 @@ Page({
     priceText: '',
     dateText: '',
     phone: '',
+    showPhoneConsult: true,
+    showStock: true,
+    contactTip: '',
     loading: true
   },
 
@@ -39,7 +42,11 @@ Page({
     ]).then(([res, settings]) => {
       const orchid = res.orchid || {}
       const images = orchid.images || (orchid.cover ? [orchid.cover] : [])
+      const mini = settings.miniProgram || {}
       this.setData({
+        showPhoneConsult: mini.showPhoneConsult !== false,
+        showStock: mini.showStock !== false,
+        contactTip: mini.contactTip || '',
         orchid,
         related: (res.related || []).map((o) => ({ ...o, priceLabel: priceLabel(o) })),
         stockLocations: res.stockLocations || [],

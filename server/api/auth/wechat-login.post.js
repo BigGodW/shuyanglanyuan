@@ -9,6 +9,10 @@ import crypto from 'node:crypto'
  * 返回 { ok, sid, user, isNew }；小程序需保存 sid 并在后续请求带 X-Session-Sid 头
  */
 export default defineEventHandler(async (event) => {
+  const settings = await getSiteSettings()
+  if (settings.miniProgram?.wechatLoginEnabled === false) {
+    throw createError({ statusCode: 403, message: '微信登录已暂时关闭，请稍后再试' })
+  }
   if (!isWechatMiniConfigured()) {
     throw createError({ statusCode: 503, message: '小程序微信登录尚未配置，请联系园主' })
   }
@@ -61,7 +65,8 @@ export default defineEventHandler(async (event) => {
       username: user.username,
       nickname: user.wx_nickname || user.nickname || '微信用户',
       avatar: user.wx_avatar || '',
-      role: user.role
+      role: user.role,
+      openid
     }
   }
 })

@@ -1,10 +1,12 @@
-const { request, toastError, getSession, setSession, clearSession, loginByWechat, bindWechatAccount, isStaff } = require('../../utils/request.js')
+const { request, toastError, getSession, clearSession, loginByWechat, bindWechatAccount, isStaff } = require('../../utils/request.js')
 
 Page({
   data: {
     user: null,
     isStaff: false,
     roleLabel: '',
+    mini: {},
+    wechatLoginEnabled: true,
     loginLoading: false,
     bindLoading: false,
     username: '',
@@ -14,6 +16,13 @@ Page({
   onShow() {
     const { user } = getSession()
     this.applyUser(user)
+    getApp().getSettings().then(() => {
+      const mini = getApp().getMiniSettings()
+      this.setData({
+        mini,
+        wechatLoginEnabled: mini.wechatLoginEnabled !== false
+      })
+    }).catch(() => {})
   },
 
   applyUser(user) {
@@ -61,10 +70,16 @@ Page({
       })
   },
 
+  copyOpenid() {
+    const openid = this.data.user && this.data.user.openid
+    if (!openid) return
+    wx.setClipboardData({ data: openid, success: () => wx.showToast({ title: '已复制微信标识', icon: 'success' }) })
+  },
+
   onUsernameInput(e) { this.setData({ username: e.detail.value }) },
   onPasswordInput(e) { this.setData({ password: e.detail.value }) },
 
   onShareAppMessage() {
-    return { title: '蜀杨兰园 · 我的', path: '/pages/index/index' }
+    return { title: this.data.mini.shareTitle || '蜀杨兰园 · 我的', path: '/pages/index/index' }
   }
 })

@@ -16,6 +16,10 @@ export default defineEventHandler((event) => {
       domain: cfg.qiniu.domain,
       zone: cfg.qiniu.zone,
       accessKeyTail: String(cfg.qiniu.accessKey).slice(-4)
+    },
+    wechatMini: {
+      appId: cfg.wechatMini?.appId || '',
+      configured: Boolean(cfg.wechatMini?.appId && cfg.wechatMini?.appSecret)
     }
   }
 })
