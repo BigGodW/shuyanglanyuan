@@ -85,11 +85,13 @@ function request(path, data = {}, method = 'GET') {
     const sid = wx.getStorageSync(SESSION_KEY) || ''
     const header = { Accept: 'application/json' }
     if (sid) header['X-Session-Sid'] = sid
-    if (method !== 'GET') header['Content-Type'] = 'application/json'
+    const isPost = method !== 'GET'
+    if (isPost) header['content-type'] = 'application/json'
     wx.request({
       url: getBase() + path,
       method,
-      data: cleanParams(data),
+      // POST 手动序列化：wx.request 仅识别小写 content-type，且对字符串 data 不再二次序列化
+      data: isPost ? JSON.stringify(cleanParams(data)) : cleanParams(data),
       header,
       success(res) {
         const status = res.statusCode

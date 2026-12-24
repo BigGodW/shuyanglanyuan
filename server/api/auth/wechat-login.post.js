@@ -18,15 +18,30 @@ export default defineEventHandler(async (event) => {
   }
 
   const body = await readBody(event)
-  const { openid } = await wechatMiniCode2Session(body?.code)
+  const code = body?.code || getQuery(event)?.code
+  const { openid } = await wechatMiniCode2Session(code)
+  try {
+    await ensureWechatUserColumns()
+  } catch (err) {
+    throw createError({ statusCode: 503, message: '数据库表结构升级失败，请检查数据库权限或执行 npm run db:migrate:wechat' })
+  }
   const nickname = String(body?.nickname || '').slice(0, 40)
   const avatar = String(body?.avatar || '').slice(0, 500)
 
-  const { rows } = await dbQuery(
-    `select id, username, nickname, role, status, openid, wx_nickname, wx_avatar
-       from sym_users where openid = $1`,
-    [openid]
-  )
+  let rows
+  try {
+    const res = await dbQuery(
+      `select id, username, nickname, role, status, openid, wx_nickname, wx_avatar
+         from sym_users where openid = $1`,
+      [openid]
+    )
+    rows = res.rows
+  } catch (err) {
+    if (/openid|wx_nickname|wx_avatar/.test(String(err?.message || ''))) {
+      throw createError({ statusCode: 503, message: '数据库未迁移，请先执行 npm run db:migrate:wechat' })
+    }
+    throw createError({ statusCode: 500, message: '查询用户失败，请稍后重试' })
+  }
   let user = rows[0]
   let isNew = false
 

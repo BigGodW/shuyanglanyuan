@@ -34,16 +34,25 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 403, message: '账号已被禁用' })
   }
 
-  const { openid } = await wechatMiniCode2Session(body?.code)
-  const { rows: conflict } = await dbQuery(
-    `select id from sym_users where openid = $1 and id <> $2`,
-    [openid, user.id]
-  )
-  if (conflict.length) {
-    throw createError({ statusCode: 409, message: '该微信已绑定其他账号，请先解除绑定' })
+  const code = body?.code || getQuery(event)?.code
+  const { openid } = await wechatMiniCode2Session(code)
+  await ensureWechatUserColumns()
+  try {
+    const { rows: conflict } = await dbQuery(
+      `select id from sym_users where openid = $1 and id <> $2`,
+      [openid, user.id]
+    )
+    if (conflict.length) {
+      throw createError({ statusCode: 409, message: '该微信已绑定其他账号，请先解除绑定' })
+    }
+    await dbQuery(`update sym_users set openid = $1 where id = $2`, [openid, user.id])
+  } catch (err) {
+    if (err?.statusCode === 409) throw err
+    if (/openid/.test(String(err?.message || ''))) {
+      throw createError({ statusCode: 503, message: '数据库未迁移，请先执行 npm run db:migrate:wechat' })
+    }
+    throw createError({ statusCode: 500, message: '绑定失败，请稍后重试' })
   }
-
-  await dbQuery(`update sym_users set openid = $1 where id = $2`, [openid, user.id])
   const sid = await bindSessionToUser(event, user)
   return {
     ok: true,

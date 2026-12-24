@@ -1,6 +1,7 @@
 /** 管理员解除指定账号的微信绑定 POST /api/admin/wechat-unbind */
 export default defineEventHandler(async (event) => {
   requireAdmin(event)
+  await ensureWechatUserColumns()
   const body = await readBody(event)
   const id = String(body?.userId || '')
 

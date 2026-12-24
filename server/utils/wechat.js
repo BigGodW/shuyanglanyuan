@@ -39,12 +39,17 @@ export async function wechatMiniCode2Session(code) {
     `&secret=${encodeURIComponent(appSecret)}` +
     `&js_code=${encodeURIComponent(jsCode)}` +
     '&grant_type=authorization_code'
-  const data = await (await fetch(url)).json()
+  let data
+  try {
+    data = await (await fetch(url)).json()
+  } catch (e) {
+    throw createError({ statusCode: 502, message: `微信接口请求失败：${e.message || '网络异常'}` })
+  }
   if (data.errcode) {
-    throw new Error(`微信登录失败：${data.errcode} ${data.errmsg || ''}`)
+    throw createError({ statusCode: 400, message: `微信登录失败（${data.errcode}）：${data.errmsg || '未知错误'}` })
   }
   if (!data.openid) {
-    throw new Error('微信登录失败：未获取到 openid')
+    throw createError({ statusCode: 502, message: '微信登录失败：未获取到 openid' })
   }
   return { openid: String(data.openid), unionid: data.unionid || '' }
 }
