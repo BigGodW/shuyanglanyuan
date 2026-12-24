@@ -11,5 +11,11 @@ export default defineEventHandler(async (event) => {
     },
     { publishedOnly: true }
   )
-  return { ok: true, ...result }
+  const user = currentUser(event)
+  const canViewStock = !!(user && STAFF_ROLES.includes(user.role))
+  return {
+    ok: true,
+    ...result,
+    items: canViewStock ? result.items : result.items.map(stripOrchidStock)
+  }
 })

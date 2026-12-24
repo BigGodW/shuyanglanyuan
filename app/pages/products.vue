@@ -13,6 +13,13 @@ const route = useRoute()
 const router = useRouter()
 const PAGE_SIZE = 12
 
+const requestFetch = useRequestFetch()
+const { data: auth } = await useAsyncData('auth-me', () => requestFetch('/api/auth/me'), {
+  default: () => ({ user: null })
+})
+// 库存信息仅对编辑、管理员可见
+const canViewStock = computed(() => ['admin', 'editor'].includes(auth.value?.user?.role))
+
 const { data: catData } = await useAsyncData('orchid-cats', () => $fetch('/api/orchids/categories'))
 const { data: typeData } = await useAsyncData('orchid-types', () => $fetch('/api/orchids/types'))
 
@@ -20,10 +27,11 @@ const categories = computed(() => catData.value?.categories || [])
 const types = computed(() => typeData.value?.types || [])
 
 // 以 route.query 为筛选真源，便于分享与从详情页「同分类/同类型」跳回
-const { data, pending } = await useAsyncData(
-  () => `orchid-list-${route.fullPath}`,
+// key 固定 + watch 刷新：筛选变化时保留旧列表，避免整块 loading 造成闪屏
+const { data, pending, refresh } = await useAsyncData(
+  'orchid-list',
   () =>
-    $fetch('/api/orchids', {
+    requestFetch('/api/orchids', {
       query: {
         category: route.query.category || undefined,
         type: route.query.type || undefined,
@@ -31,7 +39,14 @@ const { data, pending } = await useAsyncData(
         page: route.query.page || 1,
         pageSize: PAGE_SIZE
       }
-    })
+    }),
+  { default: () => null }
+)
+
+// 筛选、搜索、翻页变化后刷新列表
+watch(
+  () => route.fullPath,
+  () => refresh()
 )
 
 const items = computed(() => data.value?.items || [])
@@ -62,50 +77,66 @@ function goPage(p) {
   updateQuery({ page: String(Math.min(totalPages.value, Math.max(1, p))) })
 }
 
-/* 兰种筛选条：横向滚动 + 右端滑动提示 */
+/* 横向滑动筛选条（品种 / 花型）：共用同一套滚动与提示逻辑 */
 const catScroller = ref(null)
 const catHintVisible = ref(false)
+const typeScroller = ref(null)
+const typeHintVisible = ref(false)
 
 // 桌面端支持鼠标按住拖动横向滑动（触摸设备仍走原生滚动）
-const { dragging } = useDragScroll(catScroller, {
-  enabled: computed(() => import.meta.client && window.matchMedia('(hover: hover) and (pointer: fine)').matches)
-})
+const dragEnabled = computed(
+  () => import.meta.client && window.matchMedia('(hover: hover) and (pointer: fine)').matches
+)
+const { dragging: catDragging } = useDragScroll(catScroller, { enabled: dragEnabled })
+const { dragging: typeDragging } = useDragScroll(typeScroller, { enabled: dragEnabled })
 
-// 是否还有可滚动内容（未到最右）
-// 用 rAF 节流：scroll 事件高频触发时避免连续读取布局属性造成强制重排
-let hintRaf = 0
-function updateCatHint() {
-  if (hintRaf) return
-  hintRaf = requestAnimationFrame(() => {
-    hintRaf = 0
-    const el = catScroller.value
-    if (!el) {
-      catHintVisible.value = false
-      return
-    }
-    const remaining = el.scrollWidth - el.scrollLeft - el.clientWidth
-    catHintVisible.value = remaining > 4
-  })
-}
-
-// 选中项滚动到可视区域内
-function scrollActiveIntoView() {
-  const el = catScroller.value
-  if (!el) return
-  const active = el.querySelector('button.bg-brand-600')
-  if (!active) return
-  const left = active.offsetLeft
-  const right = left + active.offsetWidth
-  if (left < el.scrollLeft) {
-    el.scrollTo({ left: left - 8, behavior: 'smooth' })
-  } else if (right > el.scrollLeft + el.clientWidth) {
-    el.scrollTo({ left: right - el.clientWidth + 8, behavior: 'smooth' })
+/**
+ * 创建一条横向滑动筛选条
+ * - updateHint：判断右侧是否还有内容可滑，控制渐隐遮罩与箭头提示
+ * - scrollActiveIntoView：选中项滚入可视区域
+ */
+function createFilterScroller(elRef, hintRef) {
+  // 用 rAF 节流：scroll 事件高频触发时避免连续读取布局属性造成强制重排
+  let hintRaf = 0
+  function updateHint() {
+    if (hintRaf) return
+    hintRaf = requestAnimationFrame(() => {
+      hintRaf = 0
+      const el = elRef.value
+      if (!el) {
+        hintRef.value = false
+        return
+      }
+      const remaining = el.scrollWidth - el.scrollLeft - el.clientWidth
+      hintRef.value = remaining > 4
+    })
   }
+
+  function scrollActiveIntoView() {
+    const el = elRef.value
+    if (!el) return
+    const active = el.querySelector('button.is-active')
+    if (!active) return
+    const left = active.offsetLeft
+    const right = left + active.offsetWidth
+    if (left < el.scrollLeft) {
+      el.scrollTo({ left: left - 8, behavior: 'smooth' })
+    } else if (right > el.scrollLeft + el.clientWidth) {
+      el.scrollTo({ left: right - el.clientWidth + 8, behavior: 'smooth' })
+    }
+  }
+
+  return { updateHint, scrollActiveIntoView }
 }
+
+const catBar = createFilterScroller(catScroller, catHintVisible)
+const typeBar = createFilterScroller(typeScroller, typeHintVisible)
 
 onMounted(() => {
-  updateCatHint()
-  scrollActiveIntoView()
+  catBar.updateHint()
+  catBar.scrollActiveIntoView()
+  typeBar.updateHint()
+  typeBar.scrollActiveIntoView()
   window.addEventListener('resize', onResize)
 })
 onBeforeUnmount(() => {
@@ -115,14 +146,26 @@ watch(
   () => [activeCategory.value, categories.value.length],
   () => {
     nextTick(() => {
-      scrollActiveIntoView()
-      updateCatHint()
+      catBar.scrollActiveIntoView()
+      catBar.updateHint()
     })
   }
 )
-// 窗口尺寸变化后重新计算（分类项数量变化会影响是否溢出）
+watch(
+  () => [activeType.value, types.value.length],
+  () => {
+    nextTick(() => {
+      typeBar.scrollActiveIntoView()
+      typeBar.updateHint()
+    })
+  }
+)
+// 窗口尺寸变化后重新计算（筛选项数量变化会影响是否溢出）
 function onResize() {
-  nextTick(updateCatHint)
+  nextTick(() => {
+    catBar.updateHint()
+    typeBar.updateHint()
+  })
 }
 
 function priceLabel(item) {
@@ -130,30 +173,29 @@ function priceLabel(item) {
   return item.price_text || '价格面议'
 }
 function stockLabel(item) {
-  if (item.stock > 0) return `有货 · ${item.stock} 盆`
+  if (item.stock > 0) return `基地 · ${item.stock} 盆`
   return '暂无现货'
 }
 </script>
 
 <template>
-  <div>
+  <div class="">
     <PageBanner
       :eyebrow="page.eyebrow"
       :title="page.title || '兰花品种'"
       :desc="page.desc"
     />
 
-    <div class="mx-auto max-w-6xl px-4 py-8 md:px-6 md:py-12">
+    <div class="mx-auto max-w-6xl p-4 md:px-6 md:py-12 relative">
       <!-- 分类筛选：左侧标签固定，右侧横向滑动 -->
-      <div class="ink-wash relative overflow-hidden rounded-2xl border border-brand-100 bg-white/70 px-4 py-4 md:px-6 md:py-5">
-        <!-- 装饰底纹 -->
-        <div class="decor-card pointer-events-none absolute inset-0 opacity-55" aria-hidden="true" />
-        <OrchidDecor variant="leaves" tone="dark" class="pointer-events-none absolute -bottom-8 -right-6 h-32 w-24 opacity-[0.05]" />
+      <div class="ink-wash relative overflow-hidden rounded-2xl border border-brand-100 bg-white px-4 py-1 md:px-6 md:py-5">
+        <!-- 装饰底纹：两端淡出，不压住标签与按钮 -->
+        <div class="decor-card decor-fade-edges pointer-events-none absolute inset-0 opacity-45" aria-hidden="true" />
 
-        <div class="relative flex items-center gap-3">
+        <div class="relative flex items-center gap-1">
           <!-- 固定标签 -->
-          <span class="flex shrink-0 items-center gap-1.5 font-serif-cn text-xs tracking-[0.2em] text-brand-600">
-            <van-icon name="flower-o" size="12" /> 兰种
+          <span class="relative z-10 flex shrink-0 items-center gap-1  px-1.5 font-serif-cn text-xs tracking-[0.2em] text-brand-600">
+            <van-icon name="flower-o" size="20" /> 品种
           </span>
 
           <!-- 可滑动区域 -->
@@ -161,13 +203,13 @@ function stockLabel(item) {
             <div
               ref="catScroller"
               class="scrollbar-hide overflow-x-auto"
-              :class="dragging ? 'is-dragging cursor-grabbing select-none' : 'drag-hint'"
-              @scroll.passive="updateCatHint"
+              :class="catDragging ? 'is-dragging cursor-grabbing select-none' : 'drag-hint'"
+              @scroll.passive="catBar.updateHint"
             >
-              <div class="flex w-max items-center gap-2">
+              <div class="flex w-max items-center gap-1 ">
                 <button
                   type="button"
-                  class="btn-seal-chip"
+                  class="btn-seal-chip h-8"
                   :class="!activeCategory ? 'is-active' : ''"
                   @click="setCategory('')"
                 >
@@ -177,65 +219,95 @@ function stockLabel(item) {
                   v-for="c in categories"
                   :key="c.id"
                   type="button"
-                  class="btn-seal-chip"
+                  class="btn-seal-chip h-8"
                   :class="activeCategory === String(c.id) ? 'is-active' : ''"
                   @click="setCategory(String(c.id))"
                 >
-                  {{ c.name }} <span class="text-xs opacity-60">{{ c.count }}</span>
+                  {{ c.name }}
+                  <!-- 数量 -->
+                  <!-- <span class="text-xs opacity-60">{{ c.count }}</span> -->
                 </button>
               </div>
             </div>
 
-            <!-- 右端渐隐，提示仍有内容可滑动 -->
+            <!-- 右端渐隐与箭头：悬浮在滑动内容之上，不占位、不遮挡按钮 -->
             <span
-              class="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-white/95 to-transparent transition-opacity duration-200"
+              class="pointer-events-none absolute inset-y-0 right-0 z-10 flex w-10 items-center justify-end bg-gradient-to-l from-white/70 via-white/25 to-transparent pr-0.5 transition-opacity duration-200"
               :class="catHintVisible ? 'opacity-100' : 'opacity-0'"
               aria-hidden="true"
-            />
+            >
+              <van-icon
+                name="arrow"
+                size="16"
+                class="text-brand-600 drop-shadow-[0_1px_2px_rgba(255,255,255,0.95)] animate-[nudge_1.4s_ease-in-out_infinite]"
+                :class="catHintVisible ? '' : 'hint-idle'"
+              />
+            </span>
           </div>
-
-          <!-- 右端滑动提示：滑到底部淡出，但始终保留占位，避免滑动区宽度变化导致元素跳动 -->
-          <span
-            class="pointer-events-none flex shrink-0 items-center text-brand-400 transition-opacity duration-200"
-            :class="catHintVisible ? 'opacity-100' : 'opacity-0'"
-            aria-hidden="true"
-          >
-            <van-icon
-              name="arrow"
-              size="13"
-              class="animate-[nudge_1.4s_ease-in-out_infinite]"
-              :class="catHintVisible ? '' : 'hint-idle'"
-            />
-          </span>
         </div>
       </div>
 
-      <!-- 类型筛选 + 搜索 -->
-      <div class="mt-3 flex flex-col gap-3 rounded-xl border border-brand-100 bg-white p-4 md:flex-row md:items-center md:p-3 md:pl-5">
-        <div class="-mx-1 flex flex-1 flex-wrap items-center gap-1.5">
-          <span class="flex shrink-0 items-center gap-1.5 px-1 font-serif-cn text-xs tracking-[0.2em] text-gold-600">
-            <van-icon name="apps-o" size="12" /> 花型
+      <!-- 花型筛选：与品种一致的横向滑动条 -->
+      <div class="ink-wash relative mt-2 overflow-hidden rounded-2xl border border-brand-100 bg-white px-4 py-1 md:px-6 md:py-5">
+        <!-- 装饰底纹：两端淡出，不压住标签与按钮 -->
+        <div class="decor-card decor-fade-edges pointer-events-none absolute inset-0 opacity-45" aria-hidden="true" />
+
+        <div class="relative flex items-center gap-1">
+          <!-- 固定标签 -->
+          <span class="relative z-10 flex shrink-0 items-center gap-1 px-1.5 font-serif-cn text-xs tracking-[0.2em] text-brand-600">
+            <van-icon name="apps-o" size="20" /> 花型
           </span>
-          <button
-            type="button"
-            class="btn-gold-chip"
-            :class="!activeType ? 'is-active' : ''"
-            @click="setType('')"
-          >
-            全部
-          </button>
-          <button
-            v-for="t in types"
-            :key="t.id"
-            type="button"
-            class="btn-gold-chip"
-            :class="activeType === String(t.id) ? 'is-active' : ''"
-            @click="setType(String(t.id))"
-          >
-            {{ t.name }}
-          </button>
+
+          <!-- 可滑动区域 -->
+          <div class="relative min-w-0 flex-1">
+            <div
+              ref="typeScroller"
+              class="scrollbar-hide overflow-x-auto"
+              :class="typeDragging ? 'is-dragging cursor-grabbing select-none' : 'drag-hint'"
+              @scroll.passive="typeBar.updateHint"
+            >
+              <div class="flex w-max items-center gap-1">
+                <button
+                  type="button"
+                  class="btn-seal-chip h-8"
+                  :class="!activeType ? 'is-active' : ''"
+                  @click="setType('')"
+                >
+                  全部
+                </button>
+                <button
+                  v-for="t in types"
+                  :key="t.id"
+                  type="button"
+                  class="btn-seal-chip h-8"
+                  :class="activeType === String(t.id) ? 'is-active' : 'bg-gold-400/20 text-brand-900'"
+                  @click="setType(String(t.id))"
+                >
+                  {{ t.name }}
+                </button>
+              </div>
+            </div>
+
+            <!-- 右端渐隐与箭头：悬浮在滑动内容之上，不占位、不遮挡按钮 -->
+            <span
+              class="pointer-events-none absolute inset-y-0 right-0 z-10 flex w-10 items-center justify-end bg-gradient-to-l from-white/70 via-white/25 to-transparent pr-0.5 transition-opacity duration-200"
+              :class="typeHintVisible ? 'opacity-100' : 'opacity-0'"
+              aria-hidden="true"
+            >
+              <van-icon
+                name="arrow"
+                size="16"
+                class="text-brand-600 drop-shadow-[0_1px_2px_rgba(255,255,255,0.95)] animate-[nudge_1.4s_ease-in-out_infinite]"
+                :class="typeHintVisible ? '' : 'hint-idle'"
+              />
+            </span>
+          </div>
         </div>
-        <div class="flex items-center gap-2 md:w-72">
+      </div>
+
+      <!-- 搜索框：随页面滚动，滑出屏幕后吸附在顶栏下方 -->
+      <div class="sticky-under-header sticky z-30 mt-2 md:ml-auto md:w-72">
+        <div class="flex items-center gap-2 rounded-xl border border-brand-100 bg-cream/95 p-2 shadow-sm backdrop-blur">
           <input
             v-model="keyword"
             type="text"
@@ -266,9 +338,13 @@ function stockLabel(item) {
 
       <!-- 列表 -->
       <div class="mt-4">
-        <van-loading v-if="pending" class="py-10" vertical>加载中…</van-loading>
+        <van-loading v-if="pending && !items.length" class="py-10" vertical>加载中…</van-loading>
         <van-empty v-else-if="!items.length" description="暂无符合条件的品种" />
-        <div v-else class="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 md:gap-5">
+        <div
+          v-else
+          class="grid min-h-[240px] grid-cols-2 gap-3 transition-opacity duration-200 md:min-h-[320px] md:grid-cols-3 lg:grid-cols-4 md:gap-5"
+          :class="pending ? 'opacity-55' : 'opacity-100'"
+        >
           <NuxtLink
             v-for="item in items"
             :key="item.id"
@@ -290,8 +366,8 @@ function stockLabel(item) {
               <span v-if="item.category" class="absolute left-2 top-2">
                 <span class="card-tag-ink">{{ item.category.name }}</span>
               </span>
-              <!-- 右上：库存标记 -->
-              <span v-if="item.stock <= 0" class="absolute right-2 top-2">
+              <!-- 右上：库存标记（仅编辑/管理员可见） -->
+              <span v-if="canViewStock && item.stock <= 0" class="absolute right-2 top-2">
                 <span class="card-tag-paper is-out">暂无现货</span>
               </span>
               <!-- 底部墨色渐层 -->
@@ -308,9 +384,10 @@ function stockLabel(item) {
               <!-- 墨线分隔 -->
               <div class="ink-divider mt-3 opacity-40" aria-hidden="true" />
               <!-- 移动端窄栏内价格与库存纵向排列，避免中文被拆行 -->
-              <div class="mt-2.5 flex flex-col items-start gap-1 md:flex-row md:items-end md:justify-between md:gap-2">
+              <div class="mt-2.5 flex  items-center  gap-1 md:flex-row md:items-end justify-between md:gap-2">
                 <span class="card-price whitespace-nowrap text-sm">{{ priceLabel(item) }}</span>
                 <span
+                  v-if="canViewStock"
                   class="whitespace-nowrap text-xs tracking-wide"
                   :class="item.stock > 0 ? 'text-brand-500' : 'text-brand-800/62'"
                 >

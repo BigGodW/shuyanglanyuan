@@ -516,6 +516,12 @@ body {
     background-repeat: no-repeat;
   }
 
+  /* 底纹两端淡出：避免兰叶图案压住左右两端的标签与按钮 */
+  .decor-fade-edges {
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 14%, #000 86%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 14%, #000 86%, transparent 100%);
+  }
+
   /* 背景图上的可读性蒙版：白底页面用 */
   .decor-mask-light {
     background-image: linear-gradient(
@@ -829,6 +835,16 @@ body {
   /* 底部固定栏高度：内容高 56px + 安全区 */
   .h-tabbar {
     height: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+  }
+  /* 吸顶偏移：与顶栏（sticky top-0）高度对齐，避免吸顶元素被顶栏遮住
+     移动端顶栏 = 安全区 + 56px，桌面端(lg) = 安全区 + 4px 金线 + 80px */
+  .sticky-under-header {
+    top: calc(3.5rem + env(safe-area-inset-top, 0px));
+  }
+  @media (min-width: 1024px) {
+    .sticky-under-header {
+      top: calc(5.25rem + env(safe-area-inset-top, 0px));
+    }
   }
 }
 

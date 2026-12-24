@@ -11,5 +11,19 @@ export default defineEventHandler(async (event) => {
   await dbQuery(`update sym_orchids set view_count = view_count + 1 where id = $1`, [id])
 
   const related = await getRelatedOrchids(orchid, 6)
-  return { ok: true, orchid: { ...orchid, view_count: orchid.view_count + 1 }, related }
+  const user = currentUser(event)
+  const canViewStock = !!(user && STAFF_ROLES.includes(user.role))
+
+  const result = {
+    ok: true,
+    orchid: { ...orchid, view_count: orchid.view_count + 1 },
+    related
+  }
+  if (canViewStock) {
+    result.stockLocations = await listOrchidLocations(id)
+  } else {
+    result.orchid = stripOrchidStock(result.orchid)
+    result.related = related.map(stripOrchidStock)
+  }
+  return result
 })

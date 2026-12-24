@@ -35,20 +35,23 @@ const navs = [
       <OrchidDecor variant="leaves" tone="light" class="pointer-events-none absolute -bottom-10 right-0 h-64 w-48 opacity-[0.06]" />
       <OrchidDecor variant="branch" tone="light" class="pointer-events-none absolute left-0 top-6 hidden h-28 w-44 opacity-[0.07] lg:block" />
 
-      <div class="relative z-10 mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 md:grid-cols-3 md:px-6 md:py-16">
-        <div class="sm:col-span-2 md:col-span-1">
+      <!-- 移动端只保留品牌信息，快速导航与联系方式从 md 断点起显示 -->
+      <div class="relative z-10 mx-auto grid max-w-6xl gap-8 px-4 py-4 md:grid-cols-3 md:px-6 md:py-16">
+        <div class="md:col-span-1">
+          <!-- 蜀杨兰园 -->
           <div class="flex items-center gap-3">
             <span class="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/10 ring-1 ring-white/25">
               <van-image width="34" height="34" fit="contain" :src="logo" />
             </span>
             <span class="font-serif-cn text-base font-semibold tracking-wide text-cream">{{ siteName }}</span>
           </div>
+          <!-- 兰花文案 -->
           <p class="mt-4 max-w-sm text-sm leading-7 text-brand-100/85">{{ footer.slogan }}</p>
-          <div class="mt-5 flex items-center gap-3">
+          <div class="mt-5  items-center gap-3 hidden md:flex">
             <span class="h-px w-10 bg-gold-500/60" aria-hidden="true" />
             <p class="font-serif-cn text-xs tracking-[0.3em] text-gold-400">兰 · 以 香 远</p>
           </div>
-          <div class="mt-6 flex items-center gap-3">
+          <div class="mt-6 items-center gap-3 hidden md:flex">
             <OrchidDecor variant="seal" text="兰" class="h-9 w-9" />
             <p class="font-serif-cn text-xs leading-5 tracking-wide text-brand-200/70">
               花开有时，香远益清。<br />
@@ -57,7 +60,7 @@ const navs = [
           </div>
         </div>
 
-        <div>
+        <div class="hidden md:block">
           <h3 class="mb-4 flex items-center gap-2 font-serif-cn text-sm font-medium tracking-wider text-cream">
             <span class="h-3 w-px bg-gold-500/70" aria-hidden="true" />
             快速导航
@@ -69,7 +72,7 @@ const navs = [
           </ul>
         </div>
 
-        <div>
+        <div class="hidden md:block">
           <h3 class="mb-4 flex items-center gap-2 font-serif-cn text-sm font-medium tracking-wider text-cream">
             <span class="h-3 w-px bg-gold-500/70" aria-hidden="true" />
             联系方式
@@ -96,9 +99,9 @@ const navs = [
         <OrchidDecor variant="lattice" tone="light" class="mx-auto h-[19px] w-48 opacity-30" />
       </div>
 
-      <div class="relative z-10 px-4 py-5 text-center text-xs tracking-wide text-brand-200/70 md:px-6">
+      <div class="relative z-10 px-4 py- text-center text-xs tracking-wide text-brand-200/70 md:px-6">
         <p>© {{ new Date().getFullYear() }} {{ footer.copyright || siteName }}</p>
-        <p v-if="icp" class="mt-2">
+        <p v-if="icp" class="mt-0 md:mt-2">
           <a
             href="https://beian.miit.gov.cn/"
             target="_blank"

@@ -124,6 +124,13 @@ export async function getOrchidDetail(id) {
   return rows[0] ? mapRow(rows[0]) : null
 }
 
+/** 公共接口：剥离库存字段，仅向后台人员返回库存信息 */
+export function stripOrchidStock(orchid) {
+  if (!orchid) return orchid
+  const { stock, ...rest } = orchid
+  return rest
+}
+
 /** 相似品种：同分类或同类型优先，返回 limit 条已发布兰花 */
 export async function getRelatedOrchids(orchid, limit = 6) {
   if (!orchid) return []
