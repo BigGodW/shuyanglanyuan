@@ -134,6 +134,18 @@ async function unbind(item) {
   }
 }
 
+async function setRole(item, role) {
+  if (!role || role === item.role) return
+  try {
+    await $fetch(`/api/admin/users/${item.id}`, { method: 'PATCH', body: { role } })
+    showToast({ type: 'success', message: `已将「${item.username}」设为${ROLE_LABEL[role]}` })
+    await refreshWxUsers()
+  } catch (e) {
+    showToast({ type: 'fail', message: e?.data?.message || '角色设置失败' })
+    await refreshWxUsers()
+  }
+}
+
 async function refreshAll() {
   await Promise.all([loadSettings(), refreshConfig(), refreshWxUsers()])
 }
@@ -207,11 +219,11 @@ async function refreshAll() {
           <div class="space-y-3 border-t border-brand-100 pt-4">
             <h2 class="text-sm font-medium">登录开关</h2>
             <van-cell-group :border="false">
-              <van-switch-cell
-                v-model="form.wechatLoginEnabled"
-                title="允许微信登录"
-                label="关闭后小程序端禁止微信一键登录与账号绑定"
-              />
+              <van-cell center title="允许微信登录" label="关闭后小程序端禁止微信一键登录与账号绑定">
+                <template #right-icon>
+                  <van-switch v-model="form.wechatLoginEnabled" size="22" />
+                </template>
+              </van-cell>
             </van-cell-group>
             <p class="text-[11px] text-brand-800/50">关闭仅拦截登录，不影响游客浏览公开内容；编辑 / 管理员已建立的会话不受影响。</p>
           </div>
@@ -229,10 +241,18 @@ async function refreshAll() {
         <!-- 展示设置 -->
         <section v-else-if="activeTab === 'display'" class="space-y-4">
           <h2 class="text-sm font-medium">小程序展示设置</h2>
-          <van-cell-group :border="false">
-            <van-switch-cell v-model="form.showPhoneConsult" title="显示电话咨询入口" label="控制品种详情页的「电话咨询 / 订购」按钮" />
-            <van-switch-cell v-model="form.showStock" title="允许后台人员查看库存" label="关闭后编辑 / 管理员也无法在小程序看到库存与库位" />
-          </van-cell-group>
+            <van-cell-group :border="false">
+              <van-cell center title="显示电话咨询入口" label="控制品种详情页的「电话咨询 / 订购」按钮">
+                <template #right-icon>
+                  <van-switch v-model="form.showPhoneConsult" size="22" />
+                </template>
+              </van-cell>
+              <van-cell center title="允许后台人员查看库存" label="关闭后编辑 / 管理员也无法在小程序看到库存与库位">
+                <template #right-icon>
+                  <van-switch v-model="form.showStock" size="22" />
+                </template>
+              </van-cell>
+            </van-cell-group>
           <label class="block text-xs"><span class="mb-1 block text-brand-800/60">首页公告（留空不显示）</span><textarea v-model="form.notice" rows="2" placeholder="如：春节期间预约参观安排" class="w-full rounded-lg border border-brand-100 px-2 py-2 text-sm outline-none focus:border-brand-400" /></label>
           <label class="block text-xs"><span class="mb-1 block text-brand-800/60">联系页补充说明（留空则用小程序默认提示）</span><textarea v-model="form.contactTip" rows="2" class="w-full rounded-lg border border-brand-100 px-2 py-2 text-sm outline-none focus:border-brand-400" /></label>
           <p class="text-[11px] text-brand-800/50">保存后小程序下次请求 /api/site 即生效；已打开的小程序下拉刷新或重新进入即可看到。</p>
@@ -247,10 +267,10 @@ async function refreshAll() {
             </div>
             <van-button size="tiny" type="primary" icon="plus" @click="openBind()">绑定 openid</van-button>
           </div>
-          <van-notice-bar left-icon="info-o" text="普通用户可在小程序「我的」页自助绑定官网账号；此处用于管理员直接为编辑 / 管理员账号绑定微信 openid。" wrapable class="rounded-lg" />
+          <van-notice-bar left-icon="info-o" text="可直接为任意账号设置角色：设为「编辑 / 管理员」后，该账号在小程序登录即可查看库存等内部数据；微信用户也可在此绑定或解绑 openid。" wrapable class="rounded-lg" />
 
           <div class="overflow-x-auto">
-            <table class="w-full min-w-[560px] text-left text-xs">
+            <table class="w-full min-w-[620px] text-left text-xs">
               <thead>
                 <tr class="border-b border-brand-100 text-brand-800/55">
                   <th class="py-2 pr-3 font-medium">账号</th>
@@ -262,9 +282,22 @@ async function refreshAll() {
               </thead>
               <tbody>
                 <tr v-for="item in wxItems" :key="item.id" class="border-b border-brand-50">
-                  <td class="py-2.5 pr-3 font-medium">{{ item.username }}</td>
+                  <td class="py-2.5 pr-3 font-medium">
+                    {{ item.username }}
+                    <van-tag v-if="item.username.startsWith('wx_')" plain size="mini" type="primary">微信用户</van-tag>
+                  </td>
                   <td class="py-2.5 pr-3">{{ item.wx_nickname || item.nickname || '—' }}</td>
-                  <td class="py-2.5 pr-3">{{ ROLE_LABEL[item.role] || item.role }}</td>
+                  <td class="py-2.5 pr-3">
+                    <select
+                      :value="item.role"
+                      class="h-7 rounded border border-brand-100 bg-white px-1.5 text-xs outline-none focus:border-brand-400"
+                      @change="setRole(item, $event.target.value)"
+                    >
+                      <option value="user">登录用户</option>
+                      <option value="editor">编辑</option>
+                      <option value="admin">管理员</option>
+                    </select>
+                  </td>
                   <td class="py-2.5 pr-3">
                     <span v-if="item.openid" class="break-all font-mono text-[11px] text-brand-700" :title="item.openid">{{ item.openid.slice(0, 12) }}…</span>
                     <span v-else class="text-brand-800/40">未绑定</span>

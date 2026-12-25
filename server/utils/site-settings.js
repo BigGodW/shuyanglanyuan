@@ -50,6 +50,11 @@ export function defaultSiteSettings() {
       secondaryText: '联系园主',
       secondaryTo: '/contact'
     },
+    // 首页推荐展示数量（推荐优先，按此数量截取）
+    homepage: {
+      featuredOrchids: 4,
+      featuredNews: 3
+    },
     // 首页轮播图：后台按顺序维护，status 为 disabled 时前台不展示
     banners: [],
     features: [
@@ -107,6 +112,7 @@ export function defaultSiteSettings() {
       desc: '参观、选苗或合作，欢迎留下联系方式，我们静候知音。',
       address: '四川省 · 蜀杨兰园',
       phone: '17323131723',
+      showPhoneContact: true,
       email: '待补充',
       wechat: '',
       visitNote: '请提前预约',

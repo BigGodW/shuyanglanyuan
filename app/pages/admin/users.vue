@@ -180,8 +180,11 @@ async function removeUser(item) {
           </thead>
           <tbody class="divide-y divide-brand-50">
             <tr v-for="item in data?.items || []" :key="item.id">
-              <td class="px-4 py-3 font-medium text-brand-800">{{ item.username }}</td>
-              <td class="px-4 py-3 text-brand-800/70">{{ item.nickname || '—' }}</td>
+              <td class="px-4 py-3 font-medium text-brand-800">
+                {{ item.username }}
+                <van-tag v-if="item.openid" plain size="mini" type="success">微信</van-tag>
+              </td>
+              <td class="px-4 py-3 text-brand-800/70">{{ item.wx_nickname || item.nickname || '—' }}</td>
               <td class="px-4 py-3">
                 <van-tag :type="item.role === 'admin' ? 'danger' : item.role === 'editor' ? 'warning' : 'primary'" plain size="medium">
                   {{ ROLE_LABEL[item.role] || item.role }}

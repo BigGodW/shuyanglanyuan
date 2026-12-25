@@ -6,6 +6,7 @@
  */
 const { settings } = useSiteSettings()
 
+const visible = computed(() => settings.value?.contact?.showPhoneContact !== false)
 const phone = computed(() => (settings.value?.contact?.phone || '').trim())
 
 // tel: 仅保留数字、+、*、#、逗号与分号（后两者为部分机型的拨号停顿符）
@@ -19,7 +20,7 @@ const label = computed(() => (phone.value ? `拨打客服电话 ${phone.value}` 
 </script>
 
 <template>
-  <a :href="telHref" :aria-label="label" :title="label" class="phone-fab">
+  <a v-if="visible" :href="telHref" :aria-label="label" :title="label" class="phone-fab">
     <span class="phone-fab__label" aria-hidden="true">{{ phone || '联系客服' }}</span>
     <span class="phone-fab__body">
       <span class="phone-fab__pulse" aria-hidden="true" />

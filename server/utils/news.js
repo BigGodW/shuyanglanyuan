@@ -23,6 +23,8 @@ function mapRow(r) {
     cover: r.cover,
     status: r.status,
     author: r.author,
+    is_recommended: Boolean(r.is_recommended),
+    is_hidden: Boolean(r.is_hidden),
     view_count: Number(r.view_count) || 0,
     category: r.category_id ? { id: String(r.category_id), name: r.category_name } : null,
     tags: (r.tags || []).map((t) => ({ id: String(t.id), name: t.name })),
@@ -38,6 +40,7 @@ function mapRow(r) {
  * @param {Object} opts     { publishedOnly }
  */
 export async function listNews(filters = {}, opts = {}) {
+  await ensureContentFlags()
   const { publishedOnly = false } = opts
   const { page, pageSize, offset } = parsePagination(filters)
   const where = []
@@ -48,6 +51,7 @@ export async function listNews(filters = {}, opts = {}) {
     where.push(`n.status = $${idx++}`)
     params.push('published')
     where.push(`n.published_at is not null`)
+    where.push(`n.is_hidden = false`)
   } else if (filters.status) {
     where.push(`n.status = $${idx++}`)
     params.push(filters.status)
@@ -62,6 +66,9 @@ export async function listNews(filters = {}, opts = {}) {
     )
     params.push(Number(filters.tag))
   }
+  if (filters.recommended === '1' || filters.recommended === true) {
+    where.push(`n.is_recommended = true`)
+  }
   if (filters.q) {
     where.push(`(n.title ilike $${idx} or n.summary ilike $${idx})`)
     params.push(`%${filters.q}%`)
@@ -75,9 +82,12 @@ export async function listNews(filters = {}, opts = {}) {
   )
   const total = countRows[0]?.total || 0
 
-  const order = publishedOnly ? 'n.published_at desc nulls last' : 'n.updated_at desc'
+  const order = publishedOnly
+    ? 'n.is_recommended desc, n.published_at desc nulls last, n.id desc'
+    : 'n.updated_at desc, n.id desc'
   const listSql = `
     select n.id, n.title, n.summary, n.cover, n.status, n.author, n.view_count,
+           n.is_recommended, n.is_hidden,
            n.published_at, n.created_at, n.updated_at, n.category_id,
            c.name as category_name,
            coalesce(jsonb_agg(jsonb_build_object('id', t.id, 'name', t.name))
@@ -97,8 +107,10 @@ export async function listNews(filters = {}, opts = {}) {
 
 /** 单条详情（含分类、标签），不存在返回 null */
 export async function getNewsDetail(id) {
+  await ensureContentFlags()
   const { rows } = await dbQuery(
     `select n.id, n.title, n.summary, n.content, n.cover, n.status, n.author, n.view_count,
+            n.is_recommended, n.is_hidden,
             n.published_at, n.created_at, n.updated_at, n.category_id,
             c.name as category_name,
             coalesce(jsonb_agg(jsonb_build_object('id', t.id, 'name', t.name))
@@ -119,6 +131,7 @@ export async function getNewsDetail(id) {
  */
 export async function getRelatedNews(news, limit = 6) {
   if (!news) return []
+  await ensureContentFlags()
   const categoryId = news.category?.id ?? null
   const { rows } = await dbQuery(
     `select n.id, n.title, n.summary, n.cover, n.published_at, c.name as category_name,
@@ -131,6 +144,7 @@ export async function getRelatedNews(news, limit = 6) {
       where n.id <> $1
         and n.status = 'published'
         and n.published_at is not null
+        and n.is_hidden = false
         and (
           n.category_id = $2
           or exists (select 1 from sym_news_tag_map tm

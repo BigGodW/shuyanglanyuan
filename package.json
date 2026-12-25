@@ -13,6 +13,7 @@
     "db:migrate:device": "node --env-file=.env scripts/migrate-device.mjs",
     "db:migrate:warehouse": "node --env-file=.env scripts/migrate-warehouse.mjs",
     "db:migrate:wechat": "node --env-file=.env scripts/migrate-wechat.mjs",
+    "db:migrate:recommend": "node --env-file=.env scripts/migrate-recommend.mjs",
     "qiniu:check": "node --env-file=.env scripts/qiniu-check.mjs",
     "postinstall": "nuxt prepare"
   },

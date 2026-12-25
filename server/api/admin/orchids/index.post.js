@@ -1,6 +1,7 @@
 /** 新建兰花 POST /api/admin/orchids */
 export default defineEventHandler(async (event) => {
   requireStaff(event)
+  await ensureContentFlags()
   const body = await readBody(event)
   const name = String(body?.name || '').trim()
   if (!name) throw createError({ statusCode: 400, message: '品种名称不能为空' })
@@ -11,8 +12,8 @@ export default defineEventHandler(async (event) => {
 
   const { rows } = await dbQuery(
     `insert into sym_orchids
-       (name, summary, content, cover, images, category_id, type_id, price, price_text, stock, status, published_at, updated_at)
-     values ($1, $2, $3, $4, $5::jsonb, $6, $7, $8, $9, $10, $11, $12, now())
+       (name, summary, content, cover, images, category_id, type_id, price, price_text, stock, is_recommended, status, published_at, updated_at)
+     values ($1, $2, $3, $4, $5::jsonb, $6, $7, $8, $9, $10, $11, $12, $13, now())
      returning id`,
     [
       name,
@@ -27,6 +28,7 @@ export default defineEventHandler(async (event) => {
         : Number(body.price),
       body?.price_text || '',
       Number(body?.stock) || 0,
+      Boolean(body?.is_recommended),
       status,
       publishedAt
     ]

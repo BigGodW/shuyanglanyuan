@@ -1,4 +1,4 @@
-const { request, toastError, getSession, clearSession, loginByWechat, bindWechatAccount, isStaff } = require('../../utils/request.js')
+const { request, toastError, getSession, setSession, clearSession, loginByWechat, bindWechatAccount, isStaff } = require('../../utils/request.js')
 
 Page({
   data: {
@@ -14,7 +14,7 @@ Page({
   },
 
   onShow() {
-    const { user } = getSession()
+    const { user, sid } = getSession()
     this.applyUser(user)
     getApp().getSettings().then(() => {
       const mini = getApp().getMiniSettings()
@@ -23,6 +23,19 @@ Page({
         wechatLoginEnabled: mini.wechatLoginEnabled !== false
       })
     }).catch(() => {})
+    // 已登录时向后端同步最新角色/昵称，后台改角色后无需重新登录即生效
+    if (sid) {
+      request('/api/auth/me').then((res) => {
+        if (!res || !res.user) {
+          clearSession()
+          this.applyUser(null)
+          return
+        }
+        const updated = { ...(user || {}), ...res.user, openid: (user && user.openid) || '' }
+        setSession(sid, updated)
+        this.applyUser(updated)
+      }).catch(() => {})
+    }
   },
 
   applyUser(user) {

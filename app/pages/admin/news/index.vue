@@ -7,7 +7,7 @@ useHead({ title: '资讯管理 · 蜀杨兰园后台' })
 const requestFetch = useRequestFetch()
 const PAGE_SIZE = 10
 
-const filters = reactive({ category: '', status: '', q: '', page: 1 })
+const filters = reactive({ category: '', status: '', recommended: '', q: '', page: 1 })
 const keyword = ref('')
 
 const { data, refresh, pending } = await useAsyncData('admin-news-list', () =>
@@ -15,6 +15,7 @@ const { data, refresh, pending } = await useAsyncData('admin-news-list', () =>
     query: {
       category: filters.category || undefined,
       status: filters.status || undefined,
+      recommended: filters.recommended === '1' ? '1' : undefined,
       q: filters.q || undefined,
       page: filters.page,
       pageSize: PAGE_SIZE
@@ -23,7 +24,7 @@ const { data, refresh, pending } = await useAsyncData('admin-news-list', () =>
 )
 
 watch(
-  [() => filters.category, () => filters.status, () => filters.q, () => filters.page],
+  [() => filters.category, () => filters.status, () => filters.recommended, () => filters.q, () => filters.page],
   () => refresh()
 )
 
@@ -51,6 +52,7 @@ function applySearch() {
 function resetFilters() {
   filters.category = ''
   filters.status = ''
+  filters.recommended = ''
   filters.q = ''
   keyword.value = ''
   filters.page = 1
@@ -118,6 +120,15 @@ async function removeNews(n) {
         <option value="draft">草稿</option>
       </select>
 
+      <select
+        v-model="filters.recommended"
+        class="h-9 rounded-lg border border-brand-100 bg-white px-2 text-xs outline-none focus:border-brand-400"
+        @change="filters.page = 1"
+      >
+        <option value="">全部推荐</option>
+        <option value="1">仅看推荐</option>
+      </select>
+
       <div class="flex flex-1 items-center gap-1">
         <input
           v-model="keyword"
@@ -167,9 +178,13 @@ async function removeNews(n) {
               </div>
             </td>
             <td class="px-3 py-2.5">
-              <van-tag :type="n.status === 'published' ? 'primary' : 'default'" size="medium">
-                {{ n.status === 'published' ? '已发布' : '草稿' }}
-              </van-tag>
+              <div class="flex flex-wrap items-center gap-1">
+                <van-tag :type="n.status === 'published' ? 'primary' : 'default'" size="medium">
+                  {{ n.status === 'published' ? '已发布' : '草稿' }}
+                </van-tag>
+                <van-tag v-if="n.is_recommended" color="#b8893a" size="medium">推荐</van-tag>
+                <van-tag v-if="n.is_hidden" type="warning" size="medium">隐藏</van-tag>
+              </div>
             </td>
             <td class="px-3 py-2.5 text-brand-800/70">{{ n.view_count }}</td>
             <td class="px-3 py-2.5 text-xs text-brand-800/50">{{ fmtDate(n.updated_at) }}</td>

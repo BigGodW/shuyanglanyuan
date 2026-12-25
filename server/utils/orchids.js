@@ -43,6 +43,7 @@ function mapRow(r) {
     price: r.price === null || r.price === undefined ? null : Number(r.price),
     price_text: r.price_text || '',
     stock: Number(r.stock) || 0,
+    is_recommended: Boolean(r.is_recommended),
     status: r.status,
     view_count: Number(r.view_count) || 0,
     published_at: r.published_at,
@@ -53,7 +54,7 @@ function mapRow(r) {
 
 const SELECT_FIELDS = `
   o.id, o.name, o.summary, o.content, o.cover, o.images, o.category_id, o.type_id,
-  o.price, o.price_text, o.stock, o.status, o.view_count,
+  o.price, o.price_text, o.stock, o.is_recommended, o.status, o.view_count,
   o.published_at, o.created_at, o.updated_at,
   c.name as category_name, t.name as type_name
 `
@@ -70,6 +71,7 @@ const FROM_SQL = `
  * @param {Object} opts    { publishedOnly }
  */
 export async function listOrchids(filters = {}, opts = {}) {
+  await ensureContentFlags()
   const { publishedOnly = false } = opts
   const { page, pageSize, offset } = parseOrchidPagination(filters)
   const where = []
@@ -92,6 +94,9 @@ export async function listOrchids(filters = {}, opts = {}) {
     where.push(`o.type_id = $${idx++}`)
     params.push(Number(filters.type))
   }
+  if (filters.recommended === '1' || filters.recommended === true) {
+    where.push(`o.is_recommended = true`)
+  }
   if (filters.q) {
     where.push(`(o.name ilike $${idx} or o.summary ilike $${idx})`)
     params.push(`%${filters.q}%`)
@@ -106,7 +111,7 @@ export async function listOrchids(filters = {}, opts = {}) {
   const total = countRows[0]?.total || 0
 
   const order = publishedOnly
-    ? 'o.published_at desc nulls last, o.id desc'
+    ? 'o.is_recommended desc, o.published_at desc nulls last, o.id desc'
     : 'o.updated_at desc, o.id desc'
   const { rows } = await dbQuery(
     `select ${SELECT_FIELDS} ${FROM_SQL} ${whereSql} order by ${order} limit $${idx++} offset $${idx++}`,
@@ -117,6 +122,7 @@ export async function listOrchids(filters = {}, opts = {}) {
 
 /** 单条详情（含分类、类型），不存在返回 null */
 export async function getOrchidDetail(id) {
+  await ensureContentFlags()
   const { rows } = await dbQuery(
     `select ${SELECT_FIELDS} ${FROM_SQL} where o.id = $1`,
     [id]
@@ -134,6 +140,7 @@ export function stripOrchidStock(orchid) {
 /** 相似品种：同分类或同类型优先，返回 limit 条已发布兰花 */
 export async function getRelatedOrchids(orchid, limit = 6) {
   if (!orchid) return []
+  await ensureContentFlags()
   const categoryId = orchid.category?.id ?? null
   const typeId = orchid.type?.id ?? null
   const { rows } = await dbQuery(

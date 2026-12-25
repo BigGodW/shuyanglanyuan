@@ -3,7 +3,7 @@ import { showToast } from 'vant'
 
 /**
  * 兰花编辑表单：props.orchidId 为空则新建，否则加载并回填。
- * 聚合分类 / 类型下拉、价格与库存、多图画廊（MediaPickerDialog）、RichTextEditor。
+ * 聚合分类 / 类型下拉、价格、是否推荐、多图画廊（MediaPickerDialog）、RichTextEditor。
  */
 const props = defineProps({
   orchidId: { type: String, default: '' }
@@ -19,7 +19,7 @@ const form = reactive({
   type_id: '',
   price: '',
   price_text: '',
-  stock: 0,
+  is_recommended: false,
   images: [],
   status: 'draft'
 })
@@ -45,7 +45,7 @@ watch(
       type_id: o.type?.id || '',
       price: o.price == null ? '' : o.price,
       price_text: o.price_text || '',
-      stock: o.stock ?? 0,
+      is_recommended: Boolean(o.is_recommended),
       images: o.images || [],
       status: o.status || 'draft'
     })
@@ -93,7 +93,7 @@ async function submit(asStatus) {
       type_id: form.type_id || null,
       price: form.price === '' ? null : Number(form.price),
       price_text: form.price_text,
-      stock: Number(form.stock) || 0,
+      is_recommended: form.is_recommended,
       images: form.images,
       cover: form.images[0] || '',
       status: asStatus
@@ -159,8 +159,8 @@ async function submit(asStatus) {
         </div>
       </div>
 
-      <!-- 价格 / 库存 -->
-      <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+      <!-- 价格 -->
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div>
           <label class="mb-1 block text-xs font-medium text-brand-800/70">价格（元）</label>
           <input
@@ -182,17 +182,16 @@ async function submit(asStatus) {
             class="h-10 w-full rounded-lg border border-brand-100 bg-white px-3 text-sm outline-none focus:border-brand-400"
           />
         </div>
-        <div>
-          <label class="mb-1 block text-xs font-medium text-brand-800/70">库存（盆）</label>
-          <input
-            v-model.number="form.stock"
-            type="number"
-            min="0"
-            step="1"
-            class="h-10 w-full rounded-lg border border-brand-100 bg-white px-3 text-sm outline-none focus:border-brand-400"
-          />
-        </div>
       </div>
+
+      <!-- 是否推荐 -->
+      <van-cell-group :border="false" class="overflow-hidden rounded-lg bg-white">
+        <van-cell center title="推荐品种" label="开启后优先展示在官网与小程序首页「精品品种」">
+          <template #right-icon>
+            <van-switch v-model="form.is_recommended" size="22" />
+          </template>
+        </van-cell>
+      </van-cell-group>
 
       <!-- 简介 -->
       <div>

@@ -3,6 +3,103 @@
   padding: 16rpx 28rpx; font-size: 23rpx; line-height: 1.6; text-align: center;
 }
 
+/* 首页轮播 */
+.carousel-wrap { padding: 16rpx 16rpx 0; }
+.carousel { height: 320rpx; border-radius: 24rpx; overflow: hidden; }
+.carousel-item { position: relative; width: 100%; height: 100%; }
+.carousel-img { width: 100%; height: 100%; }
+.carousel-mask {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(29, 52, 42, 0.9), rgba(29, 52, 42, 0.45) 60%, rgba(29, 52, 42, 0.1));
+}
+.carousel-text {
+  position: absolute;
+  left: 32rpx;
+  bottom: 40rpx;
+  right: 32rpx;
+  display: flex;
+  flex-direction: column;
+}
+.carousel-eyebrow { font-size: 20rpx; letter-spacing: 6rpx; color: var(--gold-500); }
+.carousel-title { margin-top: 10rpx; font-size: 40rpx; font-weight: 600; color: var(--cream); }
+.carousel-sub { margin-top: 10rpx; font-size: 24rpx; color: rgba(250, 248, 243, 0.85); }
+.carousel-link { margin-top: 16rpx; font-size: 24rpx; color: var(--gold-500); }
+
+.page-wrap { padding: 16rpx 20rpx 48rpx; }
+
+/* 通用板块 */
+.block { margin-top: 28rpx; }
+.block-cream {
+  background: var(--brand-50);
+  border-top: 1rpx solid var(--brand-100);
+  border-bottom: 1rpx solid var(--brand-100);
+  margin-left: -20rpx;
+  margin-right: -20rpx;
+  padding: 24rpx 20rpx 28rpx;
+}
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin-bottom: 20rpx;
+}
+.section-head-main { flex: 1; min-width: 0; }
+.section-head-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 12rpx; }
+.section-title-txt { font-size: 36rpx; font-weight: 600; color: var(--brand-800); }
+.section-en { font-size: 18rpx; letter-spacing: 5rpx; color: var(--gold-600); }
+.section-sub { display: block; margin-top: 8rpx; font-size: 22rpx; color: rgba(40, 68, 54, 0.72); }
+.section-more { flex-shrink: 0; font-size: 24rpx; color: var(--brand-600); padding: 6rpx 0; }
+
+/* 卡片 */
+.card {
+  background: #fff;
+  border: 1rpx solid var(--brand-100);
+  border-radius: 24rpx;
+  overflow: hidden;
+}
+.card-arrow { font-size: 32rpx; color: var(--brand-200); line-height: 1; }
+
+/* 最新资讯：左图右文 */
+.news-list { display: flex; flex-direction: column; gap: 16rpx; }
+.news-item { display: flex; padding: 16rpx; gap: 20rpx; align-items: center; }
+.news-cover { width: 200rpx; height: 152rpx; border-radius: 16rpx; flex-shrink: 0; background: var(--brand-50); }
+.news-cover-ph {
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, var(--brand-50), var(--cream));
+  color: var(--brand-200); font-size: 48rpx;
+  font-family: "Songti SC", "STSong", "SimSun", serif;
+}
+.news-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.news-title { font-size: 28rpx; font-weight: 600; color: var(--brand-900); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.news-summary { margin-top: 6rpx; font-size: 22rpx; color: rgba(40, 68, 54, 0.68); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.news-meta { margin-top: 12rpx; display: flex; align-items: center; justify-content: space-between; gap: 8rpx; }
+.news-tags { display: flex; gap: 8rpx; min-width: 0; overflow: hidden; }
+.news-date { flex-shrink: 0; font-size: 20rpx; color: rgba(40, 68, 54, 0.55); }
+
+/* 精品兰花：2 列方形卡片 */
+.orchid-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16rpx; }
+.orchid-cover { position: relative; width: 100%; height: 340rpx; background: var(--brand-50); }
+.orchid-cover image { width: 100%; height: 100%; }
+.cover-ph {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 72rpx;
+  color: var(--brand-200);
+  font-family: "Songti SC", "STSong", "SimSun", serif;
+}
+.cover-tag { position: absolute; left: 14rpx; top: 14rpx; }
+.orchid-info { padding: 16rpx 18rpx 20rpx; }
+.orchid-name-row { display: flex; align-items: center; justify-content: space-between; gap: 8rpx; }
+.orchid-name { font-size: 28rpx; font-weight: 600; color: var(--brand-900); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.orchid-summary { display: block; margin-top: 8rpx; font-size: 21rpx; color: rgba(40, 68, 54, 0.72); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.orchid-meta { margin-top: 14rpx; display: flex; align-items: center; justify-content: space-between; }
+
+/* 主视觉：水墨兰园 */
 .hero {
   position: relative;
   min-height: 560rpx;
@@ -10,6 +107,7 @@
   overflow: hidden;
   display: flex;
   align-items: center;
+  margin-top: 28rpx;
 }
 .hero-bg {
   position: absolute;
@@ -21,7 +119,7 @@
 .hero-mask {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(29, 52, 42, 0.5), rgba(29, 52, 42, 0.92));
+  background: linear-gradient(100deg, rgba(16, 26, 20, 0.93), rgba(16, 26, 20, 0.5) 72%, rgba(16, 26, 20, 0.32));
 }
 .hero-inner {
   position: relative;
@@ -36,7 +134,7 @@
   color: var(--gold-500);
 }
 .hero-title {
-  margin-top: 20rpx;
+  margin-top: 24rpx;
   font-size: 68rpx;
   font-weight: 600;
   color: var(--cream);
@@ -47,11 +145,12 @@
   font-size: 46rpx;
   color: var(--gold-500);
 }
+.hero-divider { margin-top: 28rpx; width: 96rpx; height: 2rpx; background: var(--gold-500); opacity: 0.7; }
 .hero-desc {
   margin-top: 28rpx;
   font-size: 26rpx;
   line-height: 1.8;
-  color: rgba(250, 248, 243, 0.82);
+  color: rgba(250, 248, 243, 0.85);
 }
 .hero-actions {
   margin-top: 40rpx;
@@ -65,7 +164,7 @@
   text-align: center;
 }
 .hero-btn.primary {
-  background: linear-gradient(160deg, var(--gold-400), var(--gold-500));
+  background: linear-gradient(160deg, var(--gold-500), var(--gold-600));
   color: var(--brand-900);
   font-weight: 600;
 }
@@ -74,75 +173,96 @@
   color: var(--cream);
 }
 
-.carousel-wrap { padding: 24rpx 24rpx 0; }
-.carousel { height: 360rpx; border-radius: 24rpx; overflow: hidden; }
-.carousel-item { position: relative; width: 100%; height: 100%; }
-.carousel-img { width: 100%; height: 100%; }
-.carousel-mask {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, rgba(29, 52, 42, 0.85), rgba(29, 52, 42, 0.2));
+/* 居中板块头 */
+.center-head { text-align: center; margin-bottom: 28rpx; }
+.center-title { display: block; margin-top: 12rpx; font-size: 40rpx; font-weight: 600; color: var(--brand-800); }
+.center-quote { display: block; margin-top: 16rpx; font-size: 23rpx; color: rgba(40, 68, 54, 0.7); }
+.seal-row { margin: 16rpx auto 0; display: flex; align-items: center; justify-content: center; width: 140rpx; gap: 12rpx; }
+.seal-line { flex: 1; height: 1rpx; background: rgba(201, 164, 92, 0.55); }
+.seal {
+  width: 44rpx; height: 44rpx; line-height: 44rpx; text-align: center;
+  border: 1rpx solid var(--gold-500); border-radius: 8rpx;
+  color: var(--gold-600); font-size: 24rpx;
+  font-family: "Songti SC", "STSong", "SimSun", serif;
 }
-.carousel-text {
-  position: absolute;
-  left: 32rpx;
-  bottom: 48rpx;
-  right: 32rpx;
-  display: flex;
-  flex-direction: column;
-}
-.carousel-eyebrow { font-size: 20rpx; letter-spacing: 4rpx; color: var(--gold-500); }
-.carousel-title { margin-top: 10rpx; font-size: 40rpx; font-weight: 600; color: var(--cream); }
-.carousel-sub { margin-top: 10rpx; font-size: 24rpx; color: rgba(250, 248, 243, 0.85); }
 
-.features { display: flex; flex-direction: column; gap: 16rpx; margin-top: 28rpx; }
-.feature {
+/* 兰之四德 */
+.virtues-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12rpx; }
+.virtue {
+  position: relative;
   background: #fff;
   border: 1rpx solid var(--brand-100);
   border-radius: 20rpx;
-  padding: 24rpx 28rpx;
+  padding: 20rpx 10rpx 24rpx;
   display: flex;
   flex-direction: column;
-}
-.feature-title { font-size: 30rpx; font-weight: 600; color: var(--brand-700); }
-.feature-desc { margin-top: 8rpx; font-size: 24rpx; color: rgba(40, 68, 54, 0.72); }
-
-.intro-card { padding: 28rpx; margin-top: 28rpx; }
-.intro-desc { font-size: 26rpx; color: rgba(40, 68, 54, 0.78); line-height: 1.85; display: block; }
-.intro-links { margin-top: 24rpx; display: flex; gap: 40rpx; }
-.intro-link { font-size: 26rpx; color: var(--brand-600); }
-
-.orchid-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18rpx; }
-.orchid-cover { position: relative; width: 100%; height: 300rpx; background: var(--brand-50); }
-.orchid-cover image { width: 100%; height: 100%; }
-.cover-ph {
-  width: 100%;
-  height: 100%;
-  display: flex;
   align-items: center;
-  justify-content: center;
-  font-size: 72rpx;
-  color: var(--brand-200);
-  font-family: "Songti SC", serif;
+  text-align: center;
+  overflow: hidden;
 }
-.cover-tag { position: absolute; left: 14rpx; top: 14rpx; }
-.orchid-info { padding: 18rpx 20rpx 22rpx; }
-.orchid-name { display: block; font-size: 28rpx; font-weight: 600; color: var(--brand-900); }
-.orchid-meta { margin-top: 10rpx; display: flex; align-items: center; justify-content: space-between; gap: 8rpx; }
+.virtue-num { position: absolute; right: 10rpx; top: 8rpx; font-size: 24rpx; color: var(--brand-100); }
+.virtue-char { font-size: 60rpx; color: var(--brand-700); line-height: 1.2; }
+.virtue-pinyin { margin-top: 8rpx; font-size: 18rpx; letter-spacing: 3rpx; color: var(--gold-600); }
+.virtue-line { margin-top: 12rpx; width: 32rpx; height: 1rpx; background: var(--brand-200); }
+.virtue-text { margin-top: 12rpx; font-size: 19rpx; line-height: 1.5; color: rgba(40, 68, 54, 0.76); }
 
-.news-list { display: flex; flex-direction: column; gap: 16rpx; }
-.news-item { display: flex; padding: 16rpx; gap: 20rpx; align-items: center; }
-.news-cover { width: 180rpx; height: 140rpx; border-radius: 14rpx; flex-shrink: 0; background: var(--brand-50); }
-.news-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.news-title { font-size: 28rpx; font-weight: 600; color: var(--brand-900); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.news-summary { margin-top: 6rpx; font-size: 22rpx; color: rgba(40, 68, 54, 0.68); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.news-tag { align-self: flex-start; margin-top: 10rpx; }
+/* 如兰之品 */
+.features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12rpx; }
+.feature {
+  position: relative;
+  background: #fff;
+  border: 1rpx solid var(--brand-100);
+  border-radius: 20rpx;
+  padding: 24rpx 12rpx 26rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  overflow: hidden;
+}
+.feature-num { position: absolute; right: 10rpx; top: 8rpx; font-size: 30rpx; color: var(--brand-100); }
+.feature-icon {
+  width: 72rpx; height: 72rpx; border-radius: 50%;
+  background: var(--brand-50); color: var(--brand-700);
+  border: 1rpx solid var(--brand-100);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 34rpx;
+}
+.feature-title { margin-top: 16rpx; font-size: 26rpx; font-weight: 600; color: var(--brand-900); }
+.feature-desc { margin-top: 8rpx; font-size: 20rpx; line-height: 1.5; color: rgba(40, 68, 54, 0.7); }
 
-.more-row { margin-top: 22rpx; text-align: center; font-size: 26rpx; color: var(--brand-600); padding: 12rpx; }
+/* 走进兰园 */
+.intro-card { padding: 28rpx; }
+.intro-title { display: block; margin-top: 12rpx; font-size: 38rpx; font-weight: 600; color: var(--brand-900); }
+.intro-desc { display: block; margin-top: 20rpx; font-size: 25rpx; line-height: 1.8; color: rgba(40, 68, 54, 0.76); }
+.intro-quote { display: block; margin-top: 24rpx; font-size: 24rpx; color: var(--brand-700); font-family: "Songti SC", "STSong", "SimSun", serif; }
+.intro-quote-by { display: block; margin-top: 6rpx; font-size: 20rpx; color: rgba(40, 68, 54, 0.55); }
+.intro-sign { margin-top: 28rpx; display: flex; align-items: center; gap: 16rpx; }
+.intro-sign-text { font-size: 23rpx; letter-spacing: 2rpx; color: var(--brand-600); }
 
+.nav-cards { margin-top: 16rpx; display: flex; flex-direction: column; gap: 12rpx; }
+.nav-card {
+  display: flex; align-items: center; gap: 20rpx;
+  background: var(--brand-50);
+  border: 1rpx solid var(--brand-100);
+  border-radius: 20rpx;
+  padding: 20rpx 24rpx;
+}
+.nav-icon {
+  width: 64rpx; height: 64rpx; border-radius: 50%; flex-shrink: 0;
+  background: #fff; color: var(--brand-600);
+  border: 1rpx solid var(--brand-100);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28rpx;
+}
+.nav-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.nav-label { font-size: 28rpx; font-weight: 600; color: var(--brand-900); }
+.nav-desc { margin-top: 4rpx; font-size: 21rpx; color: rgba(40, 68, 54, 0.72); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 页脚 */
 .footer {
-  margin-top: 56rpx;
-  padding-top: 36rpx;
+  margin-top: 48rpx;
+  padding-top: 32rpx;
   border-top: 1rpx solid var(--brand-100);
   display: flex;
   flex-direction: column;

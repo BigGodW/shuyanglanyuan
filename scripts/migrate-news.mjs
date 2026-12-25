@@ -6,7 +6,7 @@
  *   sym_news_categories  资讯分类
  *   sym_news_tags        资讯标签
  *   sym_news_tag_map     资讯-标签多对多
- *   sym_news 增加 category_id / author / view_count
+ *   sym_news 增加 category_id / author / view_count / is_recommended / is_hidden
  */
 import pg from 'pg'
 
@@ -38,6 +38,8 @@ create table if not exists sym_news_tags (
 alter table sym_news add column if not exists category_id bigint references sym_news_categories(id) on delete set null;
 alter table sym_news add column if not exists author text not null default '';
 alter table sym_news add column if not exists view_count integer not null default 0;
+alter table sym_news add column if not exists is_recommended boolean not null default false;
+alter table sym_news add column if not exists is_hidden boolean not null default false;
 
 create table if not exists sym_news_tag_map (
   news_id bigint not null references sym_news(id) on delete cascade,

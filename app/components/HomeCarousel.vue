@@ -36,7 +36,7 @@ function goTo(index) {
 </script>
 
 <template>
-  <section v-if="banners.length" class="bg-cream px-4 py-6 md:px-6 md:py-8" aria-label="首页轮播图">
+  <section v-if="banners.length" class="bg-cream p-2 md:px-6 md:py-8" aria-label="首页轮播图">
     <div class="relative mx-auto max-w-6xl overflow-hidden rounded-2xl border border-brand-100 bg-brand-900 shadow-sm">
       <van-swipe
         ref="swipeRef"
@@ -46,7 +46,7 @@ function goTo(index) {
         :show-indicators="false"
       >
         <van-swipe-item v-for="(banner, i) in banners" :key="`${banner.image}-${i}`">
-          <div class="relative aspect-[4/3] w-full md:aspect-[21/9]">
+          <div class="relative aspect-[21/9] w-full ">
             <img
               :src="banner.image"
               :alt="banner.title || ''"

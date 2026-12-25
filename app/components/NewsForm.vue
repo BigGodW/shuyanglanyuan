@@ -3,7 +3,7 @@ import { showToast } from 'vant'
 
 /**
  * 资讯编辑表单：props.newsId 为空则新建，否则加载并回填。
- * 聚合分类下拉、TagInput、封面选择（MediaPickerDialog）、RichTextEditor。
+ * 聚合分类下拉、TagInput、封面选择（MediaPickerDialog）、RichTextEditor、推荐与隐藏开关。
  */
 const props = defineProps({
   newsId: { type: String, default: '' }
@@ -20,7 +20,9 @@ const form = reactive({
   category_id: '',
   tag_ids: [],
   status: 'draft',
-  author: ''
+  author: '',
+  is_recommended: false,
+  is_hidden: false
 })
 const saving = ref(false)
 const coverPicker = ref(false)
@@ -44,7 +46,9 @@ watch(
       category_id: n.category?.id || '',
       tag_ids: (n.tags || []).map((t) => t.id),
       status: n.status || 'draft',
-      author: n.author || ''
+      author: n.author || '',
+      is_recommended: Boolean(n.is_recommended),
+      is_hidden: Boolean(n.is_hidden)
     })
   },
   { immediate: true }
@@ -85,6 +89,8 @@ async function submit(asStatus) {
       category_id: form.category_id || null,
       tag_ids: form.tag_ids,
       author: form.author,
+      is_recommended: form.is_recommended,
+      is_hidden: form.is_hidden,
       status: asStatus
     }
     const isEdit = !!props.newsId
@@ -192,6 +198,20 @@ async function submit(asStatus) {
         <label class="mb-1 block text-xs font-medium text-brand-800/70">正文</label>
         <RichTextEditor v-model="form.content" placeholder="在此输入正文，可插入图片…" />
       </div>
+
+      <!-- 推荐 / 隐藏 -->
+      <van-cell-group :border="false" class="overflow-hidden rounded-lg bg-white">
+        <van-cell center title="推荐资讯" label="开启后优先展示在官网与小程序首页「最新资讯」">
+          <template #right-icon>
+            <van-switch v-model="form.is_recommended" size="22" />
+          </template>
+        </van-cell>
+        <van-cell center title="隐藏显示" label="开启后前台列表、详情与分类统计均不可见，后台仍可编辑">
+          <template #right-icon>
+            <van-switch v-model="form.is_hidden" size="22" />
+          </template>
+        </van-cell>
+      </van-cell-group>
 
       <!-- 操作 -->
       <div class="flex items-center justify-end gap-2 border-t border-brand-100 pt-4">

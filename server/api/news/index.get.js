@@ -5,6 +5,7 @@ export default defineEventHandler(async (event) => {
     {
       category: query.category,
       tag: query.tag,
+      recommended: query.recommended,
       q: query.q,
       page: query.page,
       pageSize: query.pageSize

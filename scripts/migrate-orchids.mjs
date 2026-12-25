@@ -47,6 +47,7 @@ create table if not exists sym_orchids (
   price        numeric(12, 2),
   price_text   text not null default '',
   stock        integer not null default 0,
+  is_recommended boolean not null default false,
   status       text not null default 'draft' check (status in ('draft', 'published')),
   view_count   integer not null default 0,
   published_at timestamptz,

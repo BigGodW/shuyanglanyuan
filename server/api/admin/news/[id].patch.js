@@ -1,6 +1,7 @@
 /** 更新文章 PATCH /api/admin/news/:id */
 export default defineEventHandler(async (event) => {
   requireStaff(event)
+  await ensureContentFlags()
   const id = Number(getRouterParam(event, 'id'))
   const existing = await getNewsDetail(id)
   if (!existing) throw createError({ statusCode: 404, message: '文章不存在' })
@@ -26,6 +27,8 @@ export default defineEventHandler(async (event) => {
     set('category_id', body.category_id ? Number(body.category_id) : null)
   }
   if (body?.author !== undefined) set('author', body.author || '')
+  if (body?.is_recommended !== undefined) set('is_recommended', Boolean(body.is_recommended))
+  if (body?.is_hidden !== undefined) set('is_hidden', Boolean(body.is_hidden))
 
   if (body?.status !== undefined) {
     const status = body.status === 'published' ? 'published' : 'draft'

@@ -40,12 +40,15 @@ function replaceForm(src) {
   for (const key of Object.keys(form)) delete form[key]
   Object.assign(form, JSON.parse(JSON.stringify(src || {})))
   // 为所有嵌套对象/数组兜底初始化，避免字段缺失时模板读取报错
-  const objKeys = ['hero', 'intro', 'about', 'contact', 'footer', 'products', 'news', 'login']
+  const objKeys = ['hero', 'intro', 'about', 'contact', 'footer', 'products', 'news', 'login', 'homepage']
   for (const key of objKeys) {
     if (!form[key] || typeof form[key] !== 'object' || Array.isArray(form[key])) form[key] = {}
   }
   form.features = Array.isArray(form.features) ? form.features : []
   form.banners = Array.isArray(form.banners) ? form.banners : []
+  form.homepage.featuredOrchids = Number(form.homepage.featuredOrchids) || 4
+  form.homepage.featuredNews = Number(form.homepage.featuredNews) || 3
+  form.contact.showPhoneContact = form.contact.showPhoneContact !== false
   form.about.milestones = Array.isArray(form.about.milestones) ? form.about.milestones : []
   form.about.info = Array.isArray(form.about.info) ? form.about.info : []
   form.about.story = Array.isArray(form.about.story) ? form.about.story : []
@@ -244,6 +247,38 @@ function removeInfo(i) {
           <!-- 首页内容 -->
           <section v-else-if="activeTab === 'home'" class="space-y-5">
             <h2 class="text-sm font-medium">首页内容</h2>
+
+            <div class="space-y-3 rounded-lg border border-brand-100 p-4">
+              <div>
+                <p class="text-xs font-medium text-brand-700">推荐展示数量</p>
+                <p class="mt-1 text-[11px] text-brand-800/50">控制官网与小程序首页「精品品种」「最新资讯」各展示多少条，优先显示已标记为推荐的内容（1~24 条）。</p>
+              </div>
+              <div class="grid gap-3 sm:grid-cols-2">
+                <label class="block text-xs">
+                  <span class="mb-1 block text-brand-800/60">精品品种数量</span>
+                  <input
+                    v-model.number="form.homepage.featuredOrchids"
+                    type="number"
+                    min="1"
+                    max="24"
+                    step="1"
+                    class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400"
+                  />
+                </label>
+                <label class="block text-xs">
+                  <span class="mb-1 block text-brand-800/60">最新资讯数量</span>
+                  <input
+                    v-model.number="form.homepage.featuredNews"
+                    type="number"
+                    min="1"
+                    max="24"
+                    step="1"
+                    class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400"
+                  />
+                </label>
+              </div>
+            </div>
+
             <div class="space-y-3 rounded-lg border border-brand-100 p-4">
               <p class="text-xs font-medium text-brand-700">主视觉 Banner</p>
               <div class="grid gap-3 sm:grid-cols-2">
@@ -398,6 +433,13 @@ function removeInfo(i) {
               <label class="block text-xs"><span class="mb-1 block text-brand-800/60">邮箱</span><input v-model="form.contact.email" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
               <label class="block text-xs"><span class="mb-1 block text-brand-800/60">微信</span><input v-model="form.contact.wechat" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
             </div>
+            <van-cell-group :border="false" class="overflow-hidden rounded-lg bg-white">
+              <van-cell center title="显示悬浮电话联系按钮" label="控制全站页面右下角的悬浮客服电话按钮，关闭后不再显示">
+                <template #right-icon>
+                  <van-switch v-model="form.contact.showPhoneContact" size="22" />
+                </template>
+              </van-cell>
+            </van-cell-group>
             <label class="block text-xs"><span class="mb-1 block text-brand-800/60">到访说明</span><input v-model="form.contact.visitNote" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
             <label class="block text-xs"><span class="mb-1 block text-brand-800/60">页面眉标</span><input v-model="form.contact.eyebrow" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
             <label class="block text-xs"><span class="mb-1 block text-brand-800/60">页面标题</span><input v-model="form.contact.title" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>

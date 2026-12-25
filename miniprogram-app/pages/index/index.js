@@ -1,5 +1,13 @@
 const { request, toastError, priceLabel } = require('../../utils/request.js')
 
+function fmtDate(iso) {
+  if (!iso) return ''
+  const d = new Date(iso)
+  if (isNaN(d.getTime())) return ''
+  const p = (n) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
+}
+
 Page({
   data: {
     settings: null,
@@ -10,6 +18,17 @@ Page({
     intro: null,
     orchids: [],
     news: [],
+    virtues: [
+      { char: '幽', pinyin: 'YOU', text: '生于深谷，不为无人而不芳。' },
+      { char: '香', pinyin: 'XIANG', text: '香而清，妙在若有若无之间。' },
+      { char: '清', pinyin: 'QING', text: '不染尘俗，素心自持。' },
+      { char: '雅', pinyin: 'YA', text: '叶有风骨，花有韵度。' }
+    ],
+    sections: [
+      { label: '兰园故事', to: '/pages/about/about', desc: '从一方小院到成片兰棚的二十年', iconChar: '故' },
+      { label: '兰花品种', to: '/pages/products/index', desc: '按品类浏览兰园在售与珍藏品种', iconChar: '兰' },
+      { label: '资讯动态', to: '/pages/news/index', desc: '花期播报、养护札记与兰界见闻', iconChar: '讯' }
+    ],
     loading: true
   },
 
@@ -34,12 +53,16 @@ Page({
   async load() {
     this.setData({ loading: true })
     try {
-      const [settings, orchidRes, newsRes] = await Promise.all([
-        getApp().getSettings(),
-        request('/api/orchids', { page: 1, pageSize: 4 }),
-        request('/api/news', { page: 1, pageSize: 3 })
+      const settings = await getApp().getSettings()
+      const hp = settings.homepage || {}
+      const orchidSize = Math.min(24, Math.max(1, Number(hp.featuredOrchids) || 4))
+      const newsSize = Math.min(24, Math.max(1, Number(hp.featuredNews) || 3))
+      const [orchidRes, newsRes] = await Promise.all([
+        request('/api/orchids', { page: 1, pageSize: orchidSize }),
+        request('/api/news', { page: 1, pageSize: newsSize })
       ])
       const orchids = (orchidRes.items || []).map((o) => ({ ...o, priceLabel: priceLabel(o) }))
+      const news = (newsRes.items || []).map((n) => ({ ...n, dateLabel: fmtDate(n.published_at) }))
       this.setData({
         settings,
         mini: settings.miniProgram || {},
@@ -50,7 +73,7 @@ Page({
         features: settings.features || [],
         intro: settings.intro || null,
         orchids,
-        news: newsRes.items || [],
+        news,
         loading: false
       })
       wx.setNavigationBarTitle({ title: settings.siteName || '蜀杨兰园' })
@@ -91,5 +114,12 @@ Page({
   },
   goNewsDetail(e) {
     wx.navigateTo({ url: '/pages/news/detail?id=' + e.currentTarget.dataset.id })
+  },
+  goSection(e) {
+    const to = e.currentTarget.dataset.to
+    if (!to) return
+    const tabs = ['/pages/products/index', '/pages/news/index', '/pages/contact/contact']
+    if (tabs.indexOf(to) > -1) wx.switchTab({ url: to })
+    else wx.navigateTo({ url: to })
   }
 })

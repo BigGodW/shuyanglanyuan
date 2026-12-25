@@ -22,7 +22,7 @@ const navs = [
 </script>
 
 <template>
-  <footer class="mt-10 border-t border-brand-100 bg-brand-900 text-brand-100 has-mobile-tabbar md:mt-16">
+  <footer class="mt-2 border-t border-brand-100 bg-brand-900 text-brand-100 has-mobile-tabbar md:mt-16">
     <div class="relative overflow-hidden">
       <!-- 后台自定义图片：置于装饰图之下作为补充底纹 -->
       <div v-if="footer.image" class="absolute inset-0 bg-center bg-cover opacity-25" :style="imageStyle" aria-hidden="true" />

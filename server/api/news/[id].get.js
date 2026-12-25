@@ -4,7 +4,7 @@ export default defineEventHandler(async (event) => {
   if (!id) throw createError({ statusCode: 400, message: '无效的 id' })
 
   const news = await getNewsDetail(id)
-  if (!news || news.status !== 'published' || !news.published_at) {
+  if (!news || news.status !== 'published' || !news.published_at || news.is_hidden) {
     throw createError({ statusCode: 404, message: '文章不存在或未发布' })
   }
 

@@ -104,6 +104,8 @@ create table if not exists sym_news (
   cover        text not null default '',
   category_id  bigint references sym_news_categories(id) on delete set null,
   author       text not null default '',
+  is_recommended boolean not null default false,
+  is_hidden    boolean not null default false,
   status       text not null default 'draft',
   view_count   integer not null default 0,
   published_at timestamptz,

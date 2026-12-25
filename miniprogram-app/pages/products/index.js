@@ -20,15 +20,19 @@ Page({
   },
 
   onShow() {
-    const { sid } = getSession()
-    if (sid !== this._lastSid) {
+    const { sid, user } = getSession()
+    const role = (user && user.role) || ''
+    if (sid !== this._lastSid || role !== this._lastRole) {
       this._lastSid = sid
+      this._lastRole = role
       if (this.data.items) this.loadList(1)
     }
   },
 
   onLoad(options) {
-    this._lastSid = getSession().sid
+    const { sid, user } = getSession()
+    this._lastSid = sid
+    this._lastRole = (user && user.role) || ''
     const mini = getApp().getMiniSettings()
     if (mini.showStock !== undefined) this.setData({ showStock: mini.showStock !== false })
     Promise.all([

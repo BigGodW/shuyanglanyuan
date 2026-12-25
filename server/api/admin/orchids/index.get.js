@@ -8,6 +8,7 @@ export default defineEventHandler(async (event) => {
       category: query.category,
       type: query.type,
       status: query.status,
+      recommended: query.recommended,
       q: query.q,
       page: query.page,
       pageSize: query.pageSize

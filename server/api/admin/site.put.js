@@ -14,6 +14,12 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, message: '主题不合法' })
   }
 
+  // 首页推荐展示数量限制为 1~24 的整数
+  for (const key of ['featuredOrchids', 'featuredNews']) {
+    const n = Math.round(Number(merged.homepage?.[key]))
+    merged.homepage[key] = Number.isFinite(n) ? Math.min(24, Math.max(1, n)) : defaultSiteSettings().homepage[key]
+  }
+
   await saveSiteSettings(merged)
   return { ok: true, settings: merged }
 })

@@ -18,14 +18,18 @@ Page({
 
   onLoad(options) {
     this._id = options.id
-    this._lastSid = getSession().sid
+    const { sid, user } = getSession()
+    this._lastSid = sid
+    this._lastRole = (user && user.role) || ''
     this.load()
   },
 
   onShow() {
-    const sid = getSession().sid
-    if (this._id && sid !== this._lastSid) {
+    const { sid, user } = getSession()
+    const role = (user && user.role) || ''
+    if (this._id && (sid !== this._lastSid || role !== this._lastRole)) {
       this._lastSid = sid
+      this._lastRole = role
       this.load()
     }
   },

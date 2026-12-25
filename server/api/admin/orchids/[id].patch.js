@@ -1,6 +1,7 @@
 /** 更新兰花 PATCH /api/admin/orchids/:id */
 export default defineEventHandler(async (event) => {
   requireStaff(event)
+  await ensureContentFlags()
   const id = Number(getRouterParam(event, 'id'))
   const existing = await getOrchidDetail(id)
   if (!existing) throw createError({ statusCode: 404, message: '品种不存在' })
@@ -30,6 +31,7 @@ export default defineEventHandler(async (event) => {
   }
   if (body?.price_text !== undefined) set('price_text', body.price_text || '')
   if (body?.stock !== undefined) set('stock', Number(body.stock) || 0)
+  if (body?.is_recommended !== undefined) set('is_recommended', Boolean(body.is_recommended))
   if (body?.images !== undefined) {
     const images = normalizeOrchidImages(body.images)
     set('images', JSON.stringify(images))
