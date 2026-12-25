@@ -1,7 +1,5 @@
 const { request, toastError, priceLabel, getSession } = require('../../utils/request.js')
 
-const PAGE_SIZE = 12
-
 Page({
   data: {
     categories: [],
@@ -68,15 +66,16 @@ Page({
     try {
       const mini = getApp().getMiniSettings()
       if (mini.showStock !== undefined) this.setData({ showStock: mini.showStock !== false })
+      // 每页条数由后台 products.pageSize 控制，不传 pageSize 即使用后台设置
       const res = await request('/api/orchids', {
         page,
-        pageSize: PAGE_SIZE,
         category: this.data.category || undefined,
         type: this.data.type || undefined,
         q: this.data.appliedKeyword || undefined
       })
       const incoming = (res.items || []).map((o) => ({ ...o, priceLabel: priceLabel(o) }))
-      const totalPages = Math.max(1, Math.ceil((res.total || 0) / PAGE_SIZE))
+      const pageSize = res.pageSize || 12
+      const totalPages = Math.max(1, Math.ceil((res.total || 0) / pageSize))
       this.setData({
         items: page === 1 ? incoming : this.data.items.concat(incoming),
         total: res.total || 0,

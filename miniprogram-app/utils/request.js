@@ -66,9 +66,38 @@ function wxLoginCode() {
   })
 }
 
+/** 微信授权弹窗获取头像与昵称（昵称由微信提供，不允许手动修改） */
+function wxGetUserProfile() {
+  return new Promise((resolve, reject) => {
+    if (typeof wx.getUserProfile !== 'function') {
+      reject(new Error('当前微信版本不支持头像昵称授权，请跳过匿名评论或升级微信'))
+      return
+    }
+    wx.getUserProfile({
+      desc: '用于展示您的头像与评论昵称',
+      success(res) {
+        const info = res.userInfo || {}
+        resolve({
+          nickname: String(info.nickName || '').trim().slice(0, 40),
+          avatar: String(info.avatarUrl || '').trim().slice(0, 500)
+        })
+      },
+      fail() {
+        reject(new Error('已取消微信授权，可跳过继续匿名评论'))
+      }
+    })
+  })
+}
+
 async function loginByWechat() {
+  // 必须在用户点击回调内先弹出授权，再调用 wx.login
+  const profile = await wxGetUserProfile()
   const code = await wxLoginCode()
-  const res = await request('/api/auth/wechat-login', { code }, 'POST')
+  const res = await request('/api/auth/wechat-login', {
+    code,
+    nickname: profile.nickname,
+    avatar: profile.avatar
+  }, 'POST')
   setSession(res.sid, res.user)
   return res
 }

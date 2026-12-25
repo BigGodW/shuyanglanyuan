@@ -18,10 +18,7 @@ const navs = [
 // 「我的」标签可以直接唤起这个抽屉。
 const menuOpen = useState('site-menu-open', () => false)
 
-const requestFetch = useRequestFetch()
-const { data: auth } = await useAsyncData('auth-me', () => requestFetch('/api/auth/me'), {
-  default: () => ({ user: null })
-})
+const { data: auth } = await useAuthMe()
 
 const user = computed(() => auth.value?.user || null)
 const roleLabel = computed(() => {

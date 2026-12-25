@@ -22,6 +22,7 @@ useShareMeta(() => ({
   description: `${page.value.welcome || '欢迎回到兰园'}，${page.value.desc || '登录后可留痕、收藏与留言'}`
 }))
 
+const route = useRoute()
 const tab = ref('login')
 const loading = ref(false)
 
@@ -33,6 +34,11 @@ async function afterAuth(user) {
   showToast({ type: 'success', message: `欢迎，${user.nickname || user.username}` })
   if (user.role === 'admin' || user.role === 'editor') {
     await navigateTo('/admin')
+    return
+  }
+  const redirect = route.query.redirect
+  if (typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//')) {
+    await navigateTo(redirect)
     return
   }
   await navigateTo('/')

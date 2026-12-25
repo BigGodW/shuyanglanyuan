@@ -3,6 +3,8 @@ const route = useRoute()
 const router = useRouter()
 const ALL_NAVS = [
   { label: '运营概览', to: '/admin', icon: 'chart-trending-o', roles: ['admin', 'editor'] },
+  { label: '留言管理', to: '/admin/messages', icon: 'chat-o', roles: ['admin', 'editor'] },
+  { label: '评论管理', to: '/admin/comments', icon: 'comment-o', roles: ['admin', 'editor'] },
   { label: '资讯管理', to: '/admin/news', icon: 'newspaper-o', roles: ['admin', 'editor'] },
   { label: '兰花品种', to: '/admin/orchids', icon: 'flower-o', roles: ['admin', 'editor'] },
   { label: '仓库管理', to: '/admin/warehouse', icon: 'shop-o', roles: ['admin', 'editor'] },

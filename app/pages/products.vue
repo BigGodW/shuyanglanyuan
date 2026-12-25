@@ -11,12 +11,9 @@ useShareMeta(() => ({
 
 const route = useRoute()
 const router = useRouter()
-const PAGE_SIZE = 12
 
 const requestFetch = useRequestFetch()
-const { data: auth } = await useAsyncData('auth-me', () => requestFetch('/api/auth/me'), {
-  default: () => ({ user: null })
-})
+const { data: auth } = await useAuthMe()
 // 库存信息仅对编辑、管理员可见
 const canViewStock = computed(() => ['admin', 'editor'].includes(auth.value?.user?.role))
 
@@ -27,7 +24,7 @@ const categories = computed(() => catData.value?.categories || [])
 const types = computed(() => typeData.value?.types || [])
 
 // 以 route.query 为筛选真源，便于分享与从详情页「同分类/同类型」跳回
-// key 固定 + watch 刷新：筛选变化时保留旧列表，避免整块 loading 造成闪屏
+// 每页条数由后台 products.pageSize 控制，首屏加载第一页，下滑自动追加后续页
 const { data, pending, refresh } = await useAsyncData(
   'orchid-list',
   () =>
@@ -36,22 +33,75 @@ const { data, pending, refresh } = await useAsyncData(
         category: route.query.category || undefined,
         type: route.query.type || undefined,
         q: route.query.q || undefined,
-        page: route.query.page || 1,
-        pageSize: PAGE_SIZE
+        page: 1
       }
     }),
   { default: () => null }
 )
 
-// 筛选、搜索、翻页变化后刷新列表
+const items = ref([])
+const currentPage = ref(1)
+const loadingMore = ref(false)
+const total = computed(() => data.value?.total || 0)
+const pageSize = computed(() => data.value?.pageSize || 12)
+const hasMore = computed(() => items.value.length < total.value)
+
+// 首屏 / 筛选变化后，以服务端第一页重置累加列表
 watch(
-  () => route.fullPath,
+  () => data.value,
+  (val) => {
+    items.value = val?.items ? [...val.items] : []
+    currentPage.value = 1
+  },
+  { immediate: true }
+)
+
+// 仅筛选、搜索变化时刷新（不再使用 URL 页码）
+watch(
+  () => [route.query.category, route.query.type, route.query.q],
   () => refresh()
 )
 
-const items = computed(() => data.value?.items || [])
-const total = computed(() => data.value?.total || 0)
-const totalPages = computed(() => Math.max(1, Math.ceil(total.value / PAGE_SIZE)))
+async function loadMore() {
+  if (loadingMore.value || !hasMore.value || pending.value) return
+  loadingMore.value = true
+  try {
+    const res = await $fetch('/api/orchids', {
+      query: {
+        category: route.query.category || undefined,
+        type: route.query.type || undefined,
+        q: route.query.q || undefined,
+        page: currentPage.value + 1
+      }
+    })
+    const batch = res?.items || []
+    items.value = [...items.value, ...batch]
+    currentPage.value = res?.page || currentPage.value + 1
+  } catch {
+    // 加载失败不阻断，下次滚动可重试
+  } finally {
+    loadingMore.value = false
+  }
+}
+
+// 触底自动加载：观察底部哨兵元素，进入视口前 240px 即加载下一批
+const loadMoreSentinel = ref(null)
+let observer = null
+function setupObserver() {
+  if (!import.meta.client) return
+  if (observer) observer.disconnect()
+  if (typeof IntersectionObserver === 'undefined' || !loadMoreSentinel.value) return
+  observer = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((e) => e.isIntersecting)) loadMore()
+    },
+    { rootMargin: '240px 0px' }
+  )
+  observer.observe(loadMoreSentinel.value)
+}
+onMounted(setupObserver)
+onBeforeUnmount(() => { if (observer) observer.disconnect() })
+watch(hasMore, (v) => { if (v) nextTick(setupObserver) })
 const activeCategory = computed(() => (route.query.category ? String(route.query.category) : ''))
 const activeType = computed(() => (route.query.type ? String(route.query.type) : ''))
 const keyword = ref(route.query.q ? String(route.query.q) : '')
@@ -72,9 +122,6 @@ function setType(id) {
 }
 function applySearch() {
   updateQuery({ q: keyword.value.trim() || undefined, page: undefined })
-}
-function goPage(p) {
-  updateQuery({ page: String(Math.min(totalPages.value, Math.max(1, p))) })
 }
 
 /* 横向滑动筛选条（品种 / 花型）：共用同一套滚动与提示逻辑 */
@@ -170,10 +217,10 @@ function onResize() {
 
 function priceLabel(item) {
   if (item.price != null) return `¥${Number(item.price).toLocaleString('zh-CN')}`
-  return item.price_text || '价格面议'
+  return item.price_text || '待定'
 }
 function stockLabel(item) {
-  if (item.stock > 0) return `基地 · ${item.stock} 盆`
+  if (item.stock > 0) return `库存 ${item.stock} 盆`
   return '暂无现货'
 }
 </script>
@@ -280,7 +327,7 @@ function stockLabel(item) {
                   :key="t.id"
                   type="button"
                   class="btn-seal-chip h-8"
-                  :class="activeType === String(t.id) ? 'is-active' : 'bg-gold-400/20 text-brand-900'"
+                  :class="activeType === String(t.id) ? 'is-active' : 'text-brand-900'"
                   @click="setType(String(t.id))"
                 >
                   {{ t.name }}
@@ -380,9 +427,9 @@ function stockLabel(item) {
                 </h2>
                 <span v-if="item.type" class="card-tag-gold shrink-0">{{ item.type.name }}</span>
               </div>
-              <p class="mt-1.5 line-clamp-2 text-xs leading-relaxed text-brand-800/78">{{ item.summary }}</p>
+              <p class="mt-1.5 line-clamp-1 text-xs leading-relaxed text-brand-800/78">{{ item.summary }}</p>
               <!-- 墨线分隔 -->
-              <div class="ink-divider mt-3 opacity-40" aria-hidden="true" />
+              <div class="ink-divider mt-3 opacity-40 hidden" aria-hidden="true" />
               <!-- 移动端窄栏内价格与库存纵向排列，避免中文被拆行 -->
               <div class="mt-2.5 flex  items-center  gap-1 md:flex-row md:items-end justify-between md:gap-2">
                 <span class="card-price whitespace-nowrap text-sm">{{ priceLabel(item) }}</span>
@@ -399,21 +446,20 @@ function stockLabel(item) {
         </div>
       </div>
 
-      <!-- 分页 -->
-      <div v-if="totalPages > 1" class="mt-8 flex items-center justify-center gap-3">
-        <van-button size="small" plain class="btn-page" :disabled="!route.query.page || Number(route.query.page) <= 1" @click="goPage(Number(route.query.page || 1) - 1)">
-          上一页
-        </van-button>
-        <span class="text-sm text-brand-800/78 md:text-xs">{{ route.query.page || 1 }} / {{ totalPages }}</span>
-        <van-button
-          size="small"
-          plain
-          class="btn-page"
-          :disabled="Number(route.query.page || 1) >= totalPages"
-          @click="goPage(Number(route.query.page || 1) + 1)"
+      <!-- 下滑自动加载更多 -->
+      <div ref="loadMoreSentinel" class="mt-8 flex min-h-[44px] items-center justify-center">
+        <van-loading v-if="loadingMore" size="20" class="text-brand-600">加载中…</van-loading>
+        <button
+          v-else-if="hasMore"
+          type="button"
+          class="text-xs text-brand-500 hover:text-brand-700"
+          @click="loadMore"
         >
-          下一页
-        </van-button>
+          下滑加载更多（每次 {{ pageSize }} 条）
+        </button>
+        <span v-else-if="total > pageSize" class="font-serif-cn text-xs tracking-[0.2em] text-brand-800/45">
+          已显示全部 {{ total }} 株
+        </span>
       </div>
     </div>
   </div>

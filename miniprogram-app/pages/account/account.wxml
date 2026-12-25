@@ -31,7 +31,7 @@
   <!-- 未登录 -->
   <view wx:else class="login-card card">
     <view class="login-title serif">欢迎来到{{mini.name || '蜀杨兰园'}}</view>
-    <view class="login-desc">使用微信登录，无需注册；普通访客可正常浏览全部公开内容。</view>
+    <view class="login-desc">授权微信头像与昵称后即可登录，无需注册；昵称由微信提供、不可手动修改，普通访客也可正常浏览全部公开内容。</view>
     <button wx:if="{{wechatLoginEnabled}}" class="wx-btn" loading="{{loginLoading}}" disabled="{{loginLoading}}" bindtap="onWechatLogin">
       微信一键登录
     </button>
@@ -49,3 +49,6 @@
 
   <view class="notice">登录仅用于身份识别，本端不提供下单与支付功能。</view>
 </view>
+
+  <!-- 全站悬浮电话联系按钮：受后台站点设置 contact.showPhoneContact 控制 -->
+  <phone-fab />

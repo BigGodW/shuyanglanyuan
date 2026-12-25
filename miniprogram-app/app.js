@@ -1,7 +1,16 @@
+/**
+ * 接口地址一键切换：
+ *   false → 正式后端（发布时用，域名需加入小程序后台 request 合法域名）
+ *   true  → 本地开发后端（联调时用，需在微信开发者工具勾选「不校验合法域名」）
+ * 真机预览时把 LOCAL_API_BASE 改为电脑局域网 IP，并让 dev 监听 0.0.0.0。
+ */
+const USE_LOCAL_API = false
+const LOCAL_API_BASE = 'http://192.168.1.131:3001'
+const PROD_API_BASE = 'https://text.shuyanglanyuan.cn'
+
 App({
   globalData: {
-    // 复用官网正式后端；真机需在小程序后台把该域名加入 request / downloadFile 合法域名
-    apiBase: 'https://text.shuyanglanyuan.cn',
+    apiBase: USE_LOCAL_API ? LOCAL_API_BASE : PROD_API_BASE,
     settings: null,
     sessionSid: '',
     user: null

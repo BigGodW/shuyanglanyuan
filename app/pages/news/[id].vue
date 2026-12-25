@@ -68,9 +68,11 @@ function fmtDate(iso) {
       </nav>
 
       <!-- 标题区 -->
-      <header class="ink-wash relative overflow-hidden rounded-2xl border border-brand-100 bg-white/70 px-4 py-5 md:px-8 md:py-8">
-        <OrchidDecor variant="leaves" tone="dark" class="pointer-events-none absolute -bottom-6 -right-4 h-32 w-24 opacity-[0.06]" />
-        <span class="seal pointer-events-none absolute right-6 top-5 hidden h-9 w-9 rotate-6 text-xs md:block">兰</span>
+      <header
+        class="ink-wash relative overflow-hidden rounded-2xl border border-brand-100 bg-white/70 px-4 py-2 md:px-8 md:py-8">
+        <OrchidDecor variant="leaves" tone="dark"
+          class="pointer-events-none absolute -bottom-6 -right-4 h-32 w-24 opacity-[0.6]" />
+        <span class="seal pointer-events-none absolute p-1 right-6 top-5 hidden  text-2xl  md:block">兰文</span>
 
         <div class="relative">
           <div v-if="news.category" class="mb-3">
@@ -79,26 +81,21 @@ function fmtDate(iso) {
             </NuxtLink>
           </div>
           <h1 class="font-serif-cn text-xl font-semibold leading-snug text-brand-900 md:text-3xl">{{ news.title }}</h1>
-          <div class="ink-divider mt-4 w-16" />
-          <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-brand-800/70 md:text-xs">
+          <div class="ink-divider mt-4 w-full hidden md:block" />
+          <div class="mt-2 md:mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-brand-800/70 md:text-xs">
             <span v-if="news.author" class="flex items-center gap-1">
-              <van-icon name="manager-o" size="12" /> 作者：{{ news.author }}
+              <van-icon name="manager-o" size="16" /> 作者：{{ news.author }}
             </span>
             <span class="flex items-center gap-1">
-              <van-icon name="clock-o" size="12" /> {{ fmtDate(news.published_at) }}
+              <van-icon name="clock-o" size="16" /> {{ fmtDate(news.published_at) }}
             </span>
             <span class="flex items-center gap-1">
-              <van-icon name="eye-o" size="12" />
+              <van-icon name="eye-o" size="16" />
               {{ news.view_count }} 浏览
             </span>
             <!-- 分享按钮：与元信息同一行，移动端独占一行避免拥挤 -->
-            <ShareButton
-              text="分享"
-              class="ml-auto"
-              :image="news.cover || ''"
-              :title="`${news.title} · ${siteName}`"
-              :desc="news.summary || '蜀杨兰园资讯动态，邀您共赏幽兰。'"
-            />
+            <ShareButton text="分享" class="ml-auto" :image="news.cover || ''" :title="`${news.title} · ${siteName}`"
+              :desc="news.summary || '蜀杨兰园资讯动态，邀您共赏幽兰。'" />
           </div>
         </div>
       </header>
@@ -110,23 +107,21 @@ function fmtDate(iso) {
 
       <!-- 正文 -->
       <div class="relative mt-6 rounded-2xl border border-brand-100 bg-white/70 px-4 py-5 md:px-8 md:py-8">
-        <OrchidDecor variant="flower" tone="dark" class="pointer-events-none absolute -right-6 -top-8 hidden h-32 w-32 opacity-[0.05] lg:block" />
+        <OrchidDecor variant="flower" tone="dark"
+          class="pointer-events-none absolute -right-6 -top-8 hidden h-32 w-32 opacity-[0.05] lg:block" />
         <div class="news-body relative font-serif-cn text-[15px] leading-8 text-brand-900/90" v-html="news.content" />
       </div>
 
       <!-- 标签 -->
-      <div v-if="news.tags?.length" class="relative mt-6 flex flex-wrap items-center gap-2 border-t border-brand-100 pt-5">
+      <div v-if="news.tags?.length"
+        class="relative mt-6 flex flex-wrap items-center gap-2 border-t border-brand-100 pt-5">
         <span class="font-serif-cn text-xs tracking-[0.2em] text-gold-600">标签</span>
-        <NuxtLink
-          v-for="t in news.tags"
-          :key="t.id"
-          :to="`/news?tag=${t.id}`"
-          class="card-tag-gold"
-        >
+        <NuxtLink v-for="t in news.tags" :key="t.id" :to="`/news?tag=${t.id}`" class="card-tag-gold">
           {{ t.name }}
         </NuxtLink>
       </div>
-
+      <!-- 评论与回复 -->
+      <NewsComments :news-id="id" />
       <!-- 相关内容 -->
       <section v-if="related.length" class="relative mt-10">
         <h2 class="mb-4 flex items-center gap-2 font-serif-cn text-base font-semibold text-brand-900">
@@ -134,27 +129,18 @@ function fmtDate(iso) {
           相关内容
         </h2>
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <NuxtLink
-            v-for="r in related"
-            :key="r.id"
-            :to="`/news/${r.id}`"
-            class="lift group flex gap-3 overflow-hidden rounded-xl border border-brand-100 bg-white p-3"
-          >
+          <NuxtLink v-for="r in related" :key="r.id" :to="`/news/${r.id}`"
+            class="lift group flex gap-3 overflow-hidden rounded-xl border border-brand-100 bg-white p-3">
             <div class="relative aspect-[4/3] w-28 shrink-0 overflow-hidden rounded-lg bg-brand-50">
-              <img
-                v-if="r.cover"
-                :src="r.cover"
-                :alt="r.title"
-                class="h-full w-full object-cover transition group-hover:scale-105"
-                loading="lazy"
-              />
+              <img v-if="r.cover" :src="r.cover" :alt="r.title"
+                class="h-full w-full object-cover transition group-hover:scale-105" loading="lazy" />
               <div v-else class="flex h-full items-center justify-center text-brand-300">
                 <OrchidDecor variant="branch" tone="dark" class="h-10 w-16 opacity-20" />
               </div>
             </div>
             <div class="min-w-0 flex-1">
-              <h3 class="line-clamp-2 text-sm font-medium text-brand-900">{{ r.title }}</h3>
-              <p v-if="r.summary" class="mt-1 line-clamp-2 text-xs leading-relaxed text-brand-800/74">
+              <h3 class="line-clamp-1 text-sm font-medium text-brand-900">{{ r.title }}</h3>
+              <p v-if="r.summary" class="mt-1 line-clamp-1 text-xs leading-relaxed text-brand-800/74">
                 {{ r.summary }}
               </p>
               <p class="mt-1 text-xs text-brand-800/62">
@@ -164,6 +150,8 @@ function fmtDate(iso) {
           </NuxtLink>
         </div>
       </section>
+
+
 
       <div class="mt-10 flex flex-col items-center gap-3">
         <NuxtLink to="/news" class="tap-text text-sm text-brand-600 hover:underline">← 返回资讯列表</NuxtLink>
@@ -177,16 +165,19 @@ function fmtDate(iso) {
 .news-body :deep(p) {
   margin: 0.9em 0;
 }
+
 .news-body :deep(h2) {
   font-size: 1.2rem;
   font-weight: 600;
   margin: 1.4em 0 0.6em;
 }
+
 .news-body :deep(h3) {
   font-size: 1.05rem;
   font-weight: 600;
   margin: 1.2em 0 0.5em;
 }
+
 .news-body :deep(img) {
   max-width: 100%;
   height: auto;
@@ -194,15 +185,18 @@ function fmtDate(iso) {
   margin: 1em 0;
   border-radius: 8px;
 }
+
 .news-body :deep(ul),
 .news-body :deep(ol) {
   padding-left: 1.5em;
   margin: 0.9em 0;
 }
+
 .news-body :deep(a) {
   color: #15803d;
   text-decoration: underline;
 }
+
 .news-body :deep(blockquote) {
   border-left: 3px solid #d6c28a;
   padding: 0.2em 1em;

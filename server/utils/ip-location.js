@@ -150,3 +150,28 @@ export async function lookupIpLocations(ips) {
   )
   return Object.fromEntries(entries)
 }
+
+function shortRegion(name) {
+  return String(name || '')
+    .trim()
+    .replace(/(自治区|特别行政区|自治州|地区|省|市|盟)$/, '')
+    .replace(/(维吾尔|壮族|回族)$/, '')
+    .trim()
+}
+
+/**
+ * 根据 IP 生成匿名评论昵称：[地区]+兰友，如 四川兰友、北京兰友、美国兰友。
+ * 无法定位时返回「兰友」。
+ */
+export async function anonymousCommentAuthor(ip) {
+  const loc = await lookupIpLocation(ip)
+  if (loc) {
+    const region = shortRegion(loc.province) || shortRegion(loc.city)
+    if (region) return `${region}兰友`
+    if (loc.country && !/^(中国|china|cn)$/i.test(loc.country.trim())) {
+      const country = shortRegion(loc.country)
+      if (country) return `${country}兰友`
+    }
+  }
+  return '兰友'
+}

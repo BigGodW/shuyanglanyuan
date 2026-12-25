@@ -116,6 +116,36 @@ create table if not exists sym_news (
 create index if not exists sym_news_status_idx on sym_news (status, published_at desc);
 create index if not exists sym_news_category_idx on sym_news (category_id);
 
+create table if not exists sym_comments (
+  id         bigserial primary key,
+  news_id    bigint not null references sym_news(id) on delete cascade,
+  parent_id  bigint references sym_comments(id) on delete cascade,
+  author     text not null,
+  reply_to   text not null default '',
+  content    text not null,
+  status     text not null default 'pending' check (status in ('pending', 'approved', 'hidden')),
+  source     text not null default 'web',
+  user_id    bigint,
+  ip         text not null default '',
+  created_at timestamptz not null default now()
+);
+create index if not exists sym_comments_news_idx on sym_comments (news_id, status, created_at);
+
+create table if not exists sym_messages (
+  id           bigserial primary key,
+  name         text not null,
+  phone        text not null default '',
+  message      text not null,
+  source       text not null default 'web',
+  orchid_name  text not null default '',
+  status       text not null default 'new' check (status in ('new', 'read', 'replied')),
+  reply        text not null default '',
+  replied_at   timestamptz,
+  ip           text not null default '',
+  created_at   timestamptz not null default now()
+);
+create index if not exists sym_messages_created_idx on sym_messages (created_at desc);
+
 create table if not exists sym_news_tag_map (
   news_id bigint not null references sym_news(id) on delete cascade,
   tag_id  bigint not null references sym_news_tags(id) on delete cascade,

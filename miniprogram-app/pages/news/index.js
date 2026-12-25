@@ -1,7 +1,5 @@
 const { request, toastError, formatDate } = require('../../utils/request.js')
 
-const PAGE_SIZE = 12
-
 Page({
   data: {
     categories: [],
@@ -50,14 +48,15 @@ Page({
     if (page === 1) this.setData({ loading: true })
     else this.setData({ loadingMore: true })
     try {
+      // 每页条数由后台 news.pageSize 控制，不传 pageSize 即使用后台设置
       const res = await request('/api/news', {
         page,
-        pageSize: PAGE_SIZE,
         category: this.data.category || undefined,
         tag: this.data.tag || undefined,
         q: this.data.appliedKeyword || undefined
       })
-      const totalPages = Math.max(1, Math.ceil((res.total || 0) / PAGE_SIZE))
+      const pageSize = res.pageSize || 9
+      const totalPages = Math.max(1, Math.ceil((res.total || 0) / pageSize))
       const incoming = (res.items || []).map((n) => ({ ...n, dateText: formatDate(n.published_at) }))
       this.setData({
         items: page === 1 ? incoming : this.data.items.concat(incoming),

@@ -87,17 +87,25 @@ export function defaultSiteSettings() {
         { label: '开放方式', value: '预约参观' }
       ]
     },
-    // 品种列表页
+    // 品种列表页（pageSize 为官网与小程序每次加载的条数，1~50）
     products: {
       eyebrow: 'ORCHID VARIETIES',
       title: '兰花品种',
-      desc: '按兰种分类与花型类型浏览兰园在售与珍藏品种。'
+      desc: '按兰种分类与花型类型浏览兰园在售与珍藏品种。',
+      pageSize: 6
     },
-    // 资讯列表页
+    // 资讯列表页（pageSize 为官网与小程序每次加载的条数，1~50）
     news: {
       eyebrow: 'NEWS',
       title: '资讯动态',
-      desc: '花期播报、养护札记与兰界见闻。'
+      desc: '花期播报、养护札记与兰界见闻。',
+      pageSize: 6
+    },
+    // 文章评论：reviewEnabled 为 true 时新评论需后台审核，false 时发布后立即公开
+    // pageSize 为前台每次加载的顶层评论条数（点击「加载更多」再取下一批）
+    comments: {
+      reviewEnabled: true,
+      pageSize: 5
     },
     // 登录页
     login: {
@@ -116,7 +124,7 @@ export function defaultSiteSettings() {
       email: '待补充',
       wechat: '',
       visitNote: '请提前预约',
-      notice: '留言功能开发中，如需咨询请电话联系园主。'
+      notice: '欢迎留言，园主会尽快查看并回复；如需即时沟通请直接电话联系。'
     },
     // 页脚
     footer: {

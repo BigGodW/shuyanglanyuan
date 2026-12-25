@@ -34,5 +34,29 @@
 
   <view class="call-btn" wx:if="{{contact.phone}}" bindtap="callPhone">一键拨打园主电话</view>
 
+  <!-- 留言表单 -->
+  <view class="msg-card card">
+    <view class="msg-head">
+      <text class="msg-title serif">留言</text>
+      <text class="msg-en">LEAVE A MESSAGE</text>
+    </view>
+    <view class="msg-field">
+      <text class="msg-label">称呼 <text class="req">*</text></text>
+      <input class="msg-input" placeholder="怎么称呼您" maxlength="40" value="{{form.name}}" data-field="name" bindinput="onInput" />
+    </view>
+    <view class="msg-field">
+      <text class="msg-label">电话</text>
+      <input class="msg-input" type="number" placeholder="方便联系的电话" maxlength="40" value="{{form.phone}}" data-field="phone" bindinput="onInput" />
+    </view>
+    <view class="msg-field">
+      <text class="msg-label">留言 <text class="req">*</text></text>
+      <textarea class="msg-textarea" placeholder="想了解的品种或养护问题" maxlength="1000" value="{{form.message}}" data-field="message" bindinput="onInput" />
+    </view>
+    <view class="msg-submit {{submitting ? 'disabled' : ''}}" bindtap="submitMessage">{{submitting ? '提交中…' : '提交留言'}}</view>
+  </view>
+
   <view wx:if="{{contact.notice}}" class="notice">{{contact.notice}}</view>
 </view>
+
+  <!-- 全站悬浮电话联系按钮：受后台站点设置 contact.showPhoneContact 控制 -->
+  <phone-fab />

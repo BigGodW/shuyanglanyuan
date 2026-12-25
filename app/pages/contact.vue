@@ -18,9 +18,31 @@ const form = reactive({
   phone: '',
   message: orchidName.value ? `我想咨询「${orchidName.value}」的价格与购买事宜。` : ''
 })
+const submitting = ref(false)
 
-function onSubmit() {
-  showToast(contact.value.notice || '留言功能开发中，如需咨询请电话联系园主。')
+async function onSubmit() {
+  if (submitting.value) return
+  submitting.value = true
+  try {
+    await $fetch('/api/messages', {
+      method: 'POST',
+      body: {
+        name: form.name.trim(),
+        phone: form.phone.trim(),
+        message: form.message.trim(),
+        orchid_name: orchidName.value,
+        source: 'web'
+      }
+    })
+    showToast({ type: 'success', message: '留言已提交，园主会尽快查看' })
+    form.message = ''
+    form.name = ''
+    form.phone = ''
+  } catch (e) {
+    showToast(e?.data?.message || '提交失败，请稍后重试')
+  } finally {
+    submitting.value = false
+  }
 }
 </script>
 
@@ -55,9 +77,10 @@ function onSubmit() {
               rows="3"
               autosize
               placeholder="想了解的品种或养护问题"
+              :rules="[{ required: true, message: '请填写留言内容' }]"
             />
           </van-cell-group>
-          <van-button type="primary" block native-type="submit" class="mt-5">提交留言</van-button>
+          <van-button type="primary" block native-type="submit" :loading="submitting" class="mt-5">提交留言</van-button>
         </van-form>
         <p class="relative mt-4 flex items-center justify-center gap-2 text-center font-serif-cn text-xs tracking-widest text-brand-400">
           <OrchidDecor variant="seal" text="契" class="h-7 w-7 text-xs" />

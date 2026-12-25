@@ -3,11 +3,9 @@ const route = useRoute()
 const { settings } = useSiteSettings()
 const siteName = computed(() => settings.value?.siteName || '蜀杨兰园')
 const id = computed(() => String(route.params.id || ''))
-
 const requestFetch = useRequestFetch()
-const { data: auth } = await useAsyncData('auth-me', () => requestFetch('/api/auth/me'), {
-  default: () => ({ user: null })
-})
+
+const { data: auth } = await useAuthMe()
 // 库存与存放库位仅对编辑、管理员可见
 const canViewStock = computed(() => ['admin', 'editor'].includes(auth.value?.user?.role))
 

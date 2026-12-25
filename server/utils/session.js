@@ -47,6 +47,8 @@ export async function loadSession(event) {
             s.user_id,
             u.username,
             u.nickname,
+            u.wx_nickname,
+            u.wx_avatar,
             u.role  as user_role,
             u.status
        from sym_sessions s
@@ -67,7 +69,8 @@ export async function loadSession(event) {
     ? {
         id: String(row.user_id),
         username: row.username,
-        nickname: row.nickname,
+        nickname: row.wx_nickname || row.nickname || row.username,
+        avatar: row.wx_avatar || '',
         role: row.user_role
       }
     : null
@@ -143,8 +146,15 @@ export async function bindSessionToUser(event, user) {
 
   await dbQuery('update sym_users set last_login_at = now() where id = $1', [user.id]).catch(ignoreError)
 
+  const safeUser = {
+    id: String(user.id),
+    username: user.username,
+    nickname: user.wx_nickname || user.nickname || user.username,
+    avatar: user.wx_avatar || '',
+    role: user.role
+  }
   writeSessionCookie(event, sid)
-  event.context.auth = { sid, user }
+  event.context.auth = { sid, user: safeUser }
   return sid
 }
 

@@ -1,0 +1,6 @@
+<view wx:if="{{visible}}" class="phone-fab" bindtap="onTap" aria-label="{{label}}">
+  <view class="phone-fab__body">
+    <view class="phone-fab__pulse"></view>
+    <text class="phone-fab__icon">☎</text>
+  </view>
+</view>

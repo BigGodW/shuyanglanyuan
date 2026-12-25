@@ -1,7 +1,13 @@
-const { toastError } = require('../../utils/request.js')
+const { request, toastError } = require('../../utils/request.js')
 
 Page({
-  data: { contact: null, siteName: '蜀杨兰园', loading: true },
+  data: {
+    contact: null,
+    siteName: '蜀杨兰园',
+    loading: true,
+    form: { name: '', phone: '', message: '' },
+    submitting: false
+  },
 
   onLoad() {
     getApp().getSettings().then((settings) => {
@@ -36,5 +42,40 @@ Page({
       data: value,
       success() { wx.showToast({ title: '已复制', icon: 'success' }) }
     })
+  },
+
+  onInput(e) {
+    const field = e.currentTarget.dataset.field
+    this.setData({ ['form.' + field]: e.detail.value })
+  },
+
+  async submitMessage() {
+    if (this.data.submitting) return
+    const form = this.data.form
+    const name = String(form.name || '').trim()
+    const message = String(form.message || '').trim()
+    if (!name) {
+      wx.showToast({ title: '请填写称呼', icon: 'none' })
+      return
+    }
+    if (message.length < 2) {
+      wx.showToast({ title: '请填写留言内容', icon: 'none' })
+      return
+    }
+    this.setData({ submitting: true })
+    try {
+      await request('/api/messages', {
+        name,
+        phone: String(form.phone || '').trim(),
+        message,
+        source: 'miniprogram'
+      }, 'POST')
+      wx.showToast({ title: '留言已提交', icon: 'success' })
+      this.setData({ form: { name: '', phone: '', message: '' } })
+    } catch (err) {
+      toastError(err, '提交失败，请稍后重试')
+    } finally {
+      this.setData({ submitting: false })
+    }
   }
 })

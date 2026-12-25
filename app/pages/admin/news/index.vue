@@ -189,11 +189,11 @@ async function removeNews(n) {
             <td class="px-3 py-2.5 text-brand-800/70">{{ n.view_count }}</td>
             <td class="px-3 py-2.5 text-xs text-brand-800/50">{{ fmtDate(n.updated_at) }}</td>
             <td class="px-3 py-2.5">
-              <div class="flex justify-end gap-2">
+              <div class="">
                 <NuxtLink :to="`/admin/news/${n.id}`">
-                  <van-button size="mini" plain>编辑</van-button>
+                  <van-button size="mini" type="success" plain class='m-1'>编辑</van-button>
                 </NuxtLink>
-                <van-button size="mini" type="danger" plain @click="removeNews(n)">删除</van-button>
+                <van-button size="mini" type="danger" plain @click="removeNews(n)" class='m-1'>删除</van-button>
               </div>
             </td>
           </tr>

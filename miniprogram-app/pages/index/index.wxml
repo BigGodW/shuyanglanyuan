@@ -168,3 +168,6 @@
     </view>
   </view>
 </view>
+
+  <!-- 全站悬浮电话联系按钮：受后台站点设置 contact.showPhoneContact 控制 -->
+  <phone-fab />

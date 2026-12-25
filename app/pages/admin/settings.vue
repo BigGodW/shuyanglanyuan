@@ -40,7 +40,7 @@ function replaceForm(src) {
   for (const key of Object.keys(form)) delete form[key]
   Object.assign(form, JSON.parse(JSON.stringify(src || {})))
   // 为所有嵌套对象/数组兜底初始化，避免字段缺失时模板读取报错
-  const objKeys = ['hero', 'intro', 'about', 'contact', 'footer', 'products', 'news', 'login', 'homepage']
+  const objKeys = ['hero', 'intro', 'about', 'contact', 'footer', 'products', 'news', 'login', 'homepage', 'comments']
   for (const key of objKeys) {
     if (!form[key] || typeof form[key] !== 'object' || Array.isArray(form[key])) form[key] = {}
   }
@@ -48,6 +48,10 @@ function replaceForm(src) {
   form.banners = Array.isArray(form.banners) ? form.banners : []
   form.homepage.featuredOrchids = Number(form.homepage.featuredOrchids) || 4
   form.homepage.featuredNews = Number(form.homepage.featuredNews) || 3
+  form.comments.reviewEnabled = form.comments.reviewEnabled !== false
+  form.comments.pageSize = Number(form.comments.pageSize) || 5
+  form.products.pageSize = Number(form.products.pageSize) || 12
+  form.news.pageSize = Number(form.news.pageSize) || 9
   form.contact.showPhoneContact = form.contact.showPhoneContact !== false
   form.about.milestones = Array.isArray(form.about.milestones) ? form.about.milestones : []
   form.about.info = Array.isArray(form.about.info) ? form.about.info : []
@@ -78,6 +82,7 @@ const tabs = [
   { key: 'home', label: '首页内容', icon: 'home-o' },
   { key: 'about', label: '兰园故事', icon: 'manager-o' },
   { key: 'pages', label: '页面文案', icon: 'notes-o' },
+  { key: 'load', label: '加载数量', icon: 'list' },
   { key: 'contact', label: '联系方式', icon: 'phone-o' },
   { key: 'footer', label: '页脚与 SEO', icon: 'notes-o' }
 ]
@@ -424,6 +429,33 @@ function removeInfo(i) {
             </div>
           </section>
 
+          <!-- 加载数量 -->
+          <section v-else-if="activeTab === 'load'" class="space-y-5">
+            <div>
+              <h2 class="text-sm font-medium">加载数量</h2>
+              <p class="mt-1 text-xs text-brand-800/50">统一设置官网与小程序各列表的每次加载条数（1~50 条），保存后前台立即生效。</p>
+            </div>
+            <div class="space-y-4 rounded-lg border border-brand-100 p-4">
+              <div class="grid gap-4 sm:grid-cols-3">
+                <label class="block text-xs">
+                  <span class="mb-1 block text-brand-800/60">文章评论（条 / 批）</span>
+                  <input v-model.number="form.comments.pageSize" type="number" min="1" max="50" step="1" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" />
+                </label>
+                <label class="block text-xs">
+                  <span class="mb-1 block text-brand-800/60">兰花品种页（条 / 批）</span>
+                  <input v-model.number="form.products.pageSize" type="number" min="1" max="50" step="1" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" />
+                </label>
+                <label class="block text-xs">
+                  <span class="mb-1 block text-brand-800/60">资讯动态页（条 / 批）</span>
+                  <input v-model.number="form.news.pageSize" type="number" min="1" max="50" step="1" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" />
+                </label>
+              </div>
+              <p class="text-[11px] leading-5 text-brand-800/50">
+                评论：前台首次加载该条数，点击「加载更多」获取下一批；兰花与资讯：官网下滑到底自动加载下一批，小程序上拉加载下一批。评论是否开启审核可在「评论管理」页设置。
+              </p>
+            </div>
+          </section>
+
           <!-- 联系方式 -->
           <section v-else-if="activeTab === 'contact'" class="space-y-4">
             <h2 class="text-sm font-medium">联系方式</h2>
@@ -434,7 +466,7 @@ function removeInfo(i) {
               <label class="block text-xs"><span class="mb-1 block text-brand-800/60">微信</span><input v-model="form.contact.wechat" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
             </div>
             <van-cell-group :border="false" class="overflow-hidden rounded-lg bg-white">
-              <van-cell center title="显示悬浮电话联系按钮" label="控制全站页面右下角的悬浮客服电话按钮，关闭后不再显示">
+              <van-cell center title="显示悬浮电话联系按钮" label="控制官网与小程序全站右下角的悬浮客服电话按钮，关闭后两端均不再显示">
                 <template #right-icon>
                   <van-switch v-model="form.contact.showPhoneContact" size="22" />
                 </template>

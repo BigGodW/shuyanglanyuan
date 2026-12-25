@@ -14,6 +14,8 @@
     "db:migrate:warehouse": "node --env-file=.env scripts/migrate-warehouse.mjs",
     "db:migrate:wechat": "node --env-file=.env scripts/migrate-wechat.mjs",
     "db:migrate:recommend": "node --env-file=.env scripts/migrate-recommend.mjs",
+    "db:migrate:messages": "node --env-file=.env scripts/migrate-messages.mjs",
+    "db:migrate:comments": "node --env-file=.env scripts/migrate-comments.mjs",
     "qiniu:check": "node --env-file=.env scripts/qiniu-check.mjs",
     "postinstall": "nuxt prepare"
   },

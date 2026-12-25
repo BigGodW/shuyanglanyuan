@@ -20,6 +20,21 @@ export default defineEventHandler(async (event) => {
     merged.homepage[key] = Number.isFinite(n) ? Math.min(24, Math.max(1, n)) : defaultSiteSettings().homepage[key]
   }
 
+  // 评论审核开关统一为布尔值；每次加载条数限制为 1~50 的整数
+  merged.comments.reviewEnabled = merged.comments?.reviewEnabled !== false && merged.comments?.reviewEnabled !== 'false'
+  const commentPageSize = Math.round(Number(merged.comments?.pageSize))
+  merged.comments.pageSize = Number.isFinite(commentPageSize)
+    ? Math.min(50, Math.max(1, commentPageSize))
+    : defaultSiteSettings().comments.pageSize
+
+  // 兰花页与新闻页每次加载条数限制为 1~50 的整数
+  for (const key of ['products', 'news']) {
+    const n = Math.round(Number(merged[key]?.pageSize))
+    merged[key].pageSize = Number.isFinite(n)
+      ? Math.min(50, Math.max(1, n))
+      : defaultSiteSettings()[key].pageSize
+  }
+
   await saveSiteSettings(merged)
   return { ok: true, settings: merged }
 })

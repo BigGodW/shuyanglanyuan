@@ -39,4 +39,104 @@
       </view>
     </view>
   </view>
+
+  <!-- 评论与回复 -->
+  <view class="comment-header">
+    <view class="section-title">
+      <text class="bar"></text><text>评论</text>
+      <text wx:if="{{commentTotal}}" class="comment-total">({{commentTotal}})</text>
+    </view>
+    <view wx:if="{{!showCommentForm}}" class="open-comment-btn" bindtap="openCommentForm">发布评论</view>
+  </view>
+
+  <view wx:if="{{showCommentForm}}" class="comment-form card">
+    <view wx:if="{{replyTarget}}" class="reply-bar">
+      <text>回复 {{replyTarget.label}}</text>
+      <text class="reply-cancel" bindtap="cancelReply">取消</text>
+    </view>
+    <view class="identity-row">
+      <image wx:if="{{displayAvatar}}" class="avatar avatar-img" src="{{displayAvatar}}" mode="aspectFill" />
+      <text wx:else class="avatar">{{displayInitial}}</text>
+      <text class="comment-author">{{displayName}}</text>
+      <text class="identity-tag">{{loggedIn ? '已登录' : '匿名 · IP 地区生成'}}</text>
+    </view>
+    <view class="field-row field-content">
+      <text class="field-label">内容</text>
+      <textarea
+        class="field-input field-textarea"
+        value="{{content}}"
+        placeholder="{{replyTarget ? '回复 ' + replyTarget.label + '…' : commentPlaceholder}}"
+        maxlength="1000"
+        focus="{{focusContent}}"
+        bindinput="onContentInput"
+        bindblur="onContentBlur"
+        auto-height
+      />
+    </view>
+    <view class="form-footer">
+      <text wx:if="{{commentTip}}" class="form-tip">{{commentTip}}</text>
+      <view class="footer-actions">
+        <view class="cancel-btn" bindtap="closeCommentForm">取消</view>
+        <view class="submit-btn {{commentSubmitting ? 'disabled' : ''}}" bindtap="submitComment">
+          {{replyTarget ? '发表回复' : '发表评论'}}
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{commentLoading}}" class="comment-state">加载评论中…</view>
+  <view wx:elif="{{!comments.length}}" class="comment-state">暂无评论，欢迎留下第一条看法</view>
+  <view wx:else class="comment-list">
+    <view class="comment-item card" wx:for="{{comments}}" wx:key="id" wx:for-item="c">
+      <view class="comment-head">
+        <view class="comment-user">
+          <image wx:if="{{c.avatar}}" class="avatar avatar-img" src="{{c.avatar}}" mode="aspectFill" />
+          <text wx:else class="avatar">{{c.initial}}</text>
+          <text class="comment-author">{{c.author}}</text>
+        </view>
+        <text class="comment-time">{{c.timeText}}</text>
+      </view>
+      <text class="comment-body">{{c.content}}</text>
+      <view class="comment-actions">
+        <text class="reply-btn" data-target-id="{{c.id}}" data-label="{{c.author}}" data-reply-to="" bindtap="startReply">回复</text>
+      </view>
+
+      <view wx:if="{{c.replies.length}}" class="reply-list">
+        <view class="reply-item" wx:for="{{c.replies}}" wx:key="id" wx:for-item="r">
+          <view class="reply-head">
+            <view class="reply-user">
+              <text class="reply-author">{{r.author}}</text>
+              <text wx:if="{{r.reply_to}}" class="reply-to">回复 @{{r.reply_to}}</text>
+            </view>
+            <text class="comment-time">{{r.timeText}}</text>
+          </view>
+          <text class="reply-body">{{r.content}}</text>
+          <view class="comment-actions">
+            <text class="reply-btn" data-target-id="{{r.id}}" data-label="{{r.author}}" data-reply-to="{{r.author}}" bindtap="startReply">回复</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{commentHasMore}}" class="comment-more" bindtap="loadMoreComments">
+    {{commentLoadingMore ? '加载中…' : '加载更多评论（每次 ' + commentPageSize + ' 条）'}}
+  </view>
+  <view wx:elif="{{!commentLoading && !commentLoadingMore && commentTotalTop > commentPageSize}}" class="comment-all">已显示全部 {{commentTotalTop}} 条评论</view>
 </view>
+
+  <!-- 未登录温馨提示：可跳过继续匿名评论 -->
+  <view wx:if="{{showLoginTip}}" class="login-mask" bindtap="closeLoginTip">
+    <view class="login-tip" catchtap="noop">
+      <view class="login-tip-icon serif">兰</view>
+      <view class="login-tip-title serif">欢迎留下您的看法</view>
+      <view class="login-tip-desc">登录后通过微信授权展示您的头像与昵称；也可跳过，以「{{anonymousName}}」的身份匿名发表，昵称由 IP 所在地区自动生成。</view>
+      <view class="login-tip-actions">
+        <view class="cancel-btn" bindtap="skipLogin">跳过，匿名评论</view>
+        <view class="wx-login-btn {{loginLoading ? 'disabled' : ''}}" bindtap="onWechatLogin">微信登录并授权</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 全站悬浮电话联系按钮：受后台站点设置 contact.showPhoneContact 控制 -->
+  <phone-fab />

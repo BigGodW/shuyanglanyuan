@@ -13,7 +13,9 @@ const cards = computed(() => [
   { label: '今日独立访客 UV', value: props.overview?.today?.uv ?? 0, suffix: '人' },
   { label: '注册用户', value: props.overview?.totals?.users ?? 0, suffix: '个', hint: `普通用户 ${props.overview?.totals?.members ?? 0}` },
   { label: '素材总数', value: props.overview?.totals?.media ?? 0, suffix: '个' },
-  { label: '资讯总数', value: props.overview?.totals?.news ?? 0, suffix: '条' }
+  { label: '资讯总数', value: props.overview?.totals?.news ?? 0, suffix: '条' },
+  { label: '未读留言', value: props.overview?.totals?.new_messages ?? 0, suffix: '条', hint: '待查看的访客留言' },
+  { label: '待审核评论', value: props.overview?.totals?.pending_comments ?? 0, suffix: '条', hint: '审核通过后前台展示' }
 ])
 
 const roleChips = computed(() => [

@@ -4,6 +4,8 @@
  */
 export default defineEventHandler(async (event) => {
   requireStaff(event)
+  await ensureMessagesTable()
+  await ensureCommentsTable()
 
   const onlineWindow = `now() - interval '${ONLINE_WINDOW_MINUTES} minutes'`
 
@@ -27,7 +29,9 @@ export default defineEventHandler(async (event) => {
          (select count(*)::int from sym_users) as users,
          (select count(*)::int from sym_users where role = 'user') as members,
          (select count(*)::int from sym_media) as media,
-         (select count(*)::int from sym_news) as news`
+         (select count(*)::int from sym_news) as news,
+         (select count(*)::int from sym_messages where status = 'new') as new_messages,
+         (select count(*)::int from sym_comments where status = 'pending') as pending_comments`
     ),
     dbQuery(
       `select s.sid,

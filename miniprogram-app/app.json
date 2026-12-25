@@ -55,6 +55,9 @@
       }
     ]
   },
+  "usingComponents": {
+    "phone-fab": "/components/phone-fab/index"
+  },
   "style": "v2",
   "sitemapLocation": "sitemap.json",
   "lazyCodeLoading": "requiredComponents"

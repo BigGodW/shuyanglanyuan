@@ -730,7 +730,7 @@ body {
   .van-button--plain {
     background-color: transparent;
     border-color: var(--brand-200);
-    color: var(--brand-700);
+    /* color: var(--brand-700); */
   }
   .van-button--plain:hover {
     background-color: color-mix(in srgb, var(--brand-50) 80%, transparent);
@@ -738,7 +738,7 @@ body {
     color: var(--brand-900);
   }
   .van-button--plain.van-button--primary {
-    color: var(--brand-700);
+    /* color: var(--brand-700); */
     border-color: var(--brand-300);
     background-color: transparent;
   }
@@ -762,12 +762,12 @@ body {
     transform: translateY(-1px);
   }
   .van-button--plain.van-button--danger {
-    color: #b3453a;
+    /* color: #b3453a; */
     background-color: transparent;
     border-color: rgba(179, 69, 58, 0.45);
   }
   .van-button--plain.van-button--danger:hover {
-    color: #96362d;
+    /* color: #96362d; */
     background-color: rgba(179, 69, 58, 0.08);
     border-color: #b3453a;
   }
