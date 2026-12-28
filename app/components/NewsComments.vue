@@ -194,8 +194,8 @@ onMounted(() => {
           @click="goLogin">登录</button>
       </div>
       <van-form @submit="onSubmit">
-        <van-cell-group  :border="false" class="p-0">
-          <van-field v-model="form.content" name="content"  type="textarea" rows="3" autosize maxlength="1000"
+        <van-cell-group :border="false" class="p-0">
+          <van-field v-model="form.content" name="content" type="textarea" rows="3" autosize maxlength="1000"
             show-word-limit
             :placeholder="replyTarget ? `回复 ${replyTarget.label}…` : (reviewEnabled ? '说说您的看法，审核通过后显示' : '说说您的看法…')"
             :rules="[{ required: true, message: '请填写评论内容' }]" />
@@ -234,28 +234,38 @@ onMounted(() => {
 
       <div v-else class="space-y-2 md:space-y-4">
         <div v-for="c in items" :key="c.id" class="rounded-xl border border-brand-100 bg-white/75 p-2 md:p-5">
-          <div class="flex items-center justify-between gap-2  px-1">
-            <div class="flex min-w-0 items-center gap-2">
-              <img v-if="c.avatar" :src="c.avatar" alt="头像" class="h-10 w-10 shrink-0 rounded-full object-cover" />
-              <span v-else
-                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-100 font-serif-cn text-xl text-brand-700">
-                {{ String(c.author || '兰').slice(0, 1) }}
-              </span>
-              <span class="truncate text-sm font-medium text-brand-900">{{ c.author }}</span>
-            </div>
-            <div class="flex shrink-0  items-center gap-2">
-              <span class=" text-xs text-brand-400">{{ fmtDate(c.created_at) }}</span>
-              <div class=" text-right">
-                <button type="button" class="tap-text text-xs text-brand-600 hover:underline"
-                  @click="startReply(c.id, '', c.author)">
-                  回复
-                </button>
+          <div class="flex items-center  gap-2  px-1">
+            <div class="flex min-w-0 items-center  w-full">
+              <div class="flex-none w-14">
+                <img v-if="c.avatar" :src="c.avatar" alt="头像" class="h-12 w-12 shrink-0 rounded-full object-cover" />
+                <span v-else
+                  class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-100 font-serif-cn text-xl text-brand-700">
+                  {{ String(c.author || '兰').slice(0, 1) }}
+                </span>
+              </div>
+              <div class="w-full flex-1 ">
+                <div class="flex justify-between items-center ">
+                  <span class="truncate text-sm font-medium text-brand-900">{{ c.author }}</span>
+                  <div class="flex shrink-0  items-center gap-2">
+                    <span class=" text-xs text-brand-400">{{ fmtDate(c.created_at) }}</span>
+                    <div class=" text-right">
+                      <button type="button" class="tap-text text-xs text-brand-600 hover:underline"
+                        @click="startReply(c.id, '', c.author)">
+                        回复
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <p class="whitespace-pre-wrap wrap-break-words font-serif-cn text-sm leading-7 text-brand-900/85">
+                  {{
+                    c.content }}</p>
+
               </div>
             </div>
 
+
           </div>
-          <p class="mt-2 ml-2 whitespace-pre-wrap break-words font-serif-cn text-sm leading-7 text-brand-900/85">{{
-            c.content }}</p>
+         
 
           <!-- 子回复 -->
           <div v-if="c.replies?.length" class="mt-2 space-y-2 border-l-2 border-brand-200 pl-3 md:pl-4">
@@ -266,7 +276,7 @@ onMounted(() => {
                   <span class="font-medium text-brand-900">{{ r.author }}</span>
                   <span v-if="r.reply_to" class="text-brand-500">回复 @{{ r.reply_to }}</span>
                 </div>
-                <div class="flex shrink-0  items-center gap-2">
+                <div class="flex shrink-0  items-center gap-2 ">
                   <span class=" text-xs text-brand-400">{{ fmtDate(r.created_at) }}</span>
                   <div class=" text-right">
                     <button type="button" class="tap-text text-xs text-brand-600 hover:underline"
@@ -277,7 +287,7 @@ onMounted(() => {
                 </div>
 
               </div>
-              <p class="mt-1.5 whitespace-pre-wrap break-words font-serif-cn text-sm leading-6 text-brand-900/85">{{
+              <p class=" whitespace-pre-wrap wrap-break-words font-serif-cn text-sm leading-6 text-brand-900/85">{{
                 r.content }}</p>
 
             </div>
@@ -288,7 +298,8 @@ onMounted(() => {
       <!-- 分批加载：首次加载后台设置的条数，点击「加载更多」获取下一批 -->
       <div v-if="hasMore" class="mt-5 text-center">
         <van-button size="small" plain :loading="loadingMore" @click="loadMore">
-          {{ loadingMore ? '加载中…' : `加载更多（每次 ${pageSize} 条）` }}
+          <!-- {{ loadingMore ? '加载中…' : `加载更多（每次 ${pageSize} 条）` }} -->
+          {{ loadingMore ? '加载中…' : `加载更多评论` }}
         </van-button>
       </div>
       <p v-else-if="totalTop > pageSize" class="mt-4 text-center text-xs text-brand-400">已显示全部 {{ totalTop }} 条评论</p>

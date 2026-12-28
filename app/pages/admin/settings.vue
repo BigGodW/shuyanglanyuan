@@ -473,6 +473,22 @@ function removeInfo(i) {
               </van-cell>
             </van-cell-group>
             <label class="block text-xs"><span class="mb-1 block text-brand-800/60">到访说明</span><input v-model="form.contact.visitNote" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
+
+            <div class="space-y-3 rounded-lg border border-brand-100 bg-brand-50/30 p-4">
+              <div>
+                <p class="text-xs font-medium text-brand-700">高德地图定位</p>
+                <p class="mt-1 text-[11px] leading-5 text-brand-800/50">
+                  填写高德地图地点 POI 的 ID、名称、坐标与地址（对应高德「分享 → 嵌入地图」代码，无需 Key）。联系页会嵌入该地点地图，点击右下角「高德导航」即可唤起高德导航；留空时回退到默认兰园定位。
+                </p>
+              </div>
+              <div class="grid gap-3 sm:grid-cols-2">
+                <label class="block text-xs"><span class="mb-1 block text-brand-800/60">POI ID（id）</span><input v-model="form.contact.amapPoiId" placeholder="如：B0M6OHKZZ1" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
+                <label class="block text-xs"><span class="mb-1 block text-brand-800/60">地点名称（name）</span><input v-model="form.contact.amapName" placeholder="如：蜀杨兰园大自然兰花种植基地" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
+                <label class="block text-xs"><span class="mb-1 block text-brand-800/60">经度 longitude</span><input v-model="form.contact.longitude" placeholder="如：103.829083" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
+                <label class="block text-xs"><span class="mb-1 block text-brand-800/60">纬度 latitude</span><input v-model="form.contact.latitude" placeholder="如：30.819559" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
+                <label class="block text-xs sm:col-span-2"><span class="mb-1 block text-brand-800/60">地点地址描述（address）</span><input v-model="form.contact.amapAddress" placeholder="如：上河院子北150米" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
+              </div>
+            </div>
             <label class="block text-xs"><span class="mb-1 block text-brand-800/60">页面眉标</span><input v-model="form.contact.eyebrow" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
             <label class="block text-xs"><span class="mb-1 block text-brand-800/60">页面标题</span><input v-model="form.contact.title" class="h-9 w-full rounded-lg border border-brand-100 px-2 text-sm outline-none focus:border-brand-400" /></label>
             <label class="block text-xs"><span class="mb-1 block text-brand-800/60">页面描述</span><textarea v-model="form.contact.desc" rows="2" class="w-full rounded-lg border border-brand-100 px-2 py-2 text-sm outline-none focus:border-brand-400" /></label>

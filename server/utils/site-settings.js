@@ -124,7 +124,13 @@ export function defaultSiteSettings() {
       email: '待补充',
       wechat: '',
       visitNote: '请提前预约',
-      notice: '欢迎留言，园主会尽快查看并回复；如需即时沟通请直接电话联系。'
+      notice: '欢迎留言，园主会尽快查看并回复；如需即时沟通请直接电话联系。',
+      // 高德地图 POI 定位（iframe 嵌入 + 点击导航），来源于高德地图 POI 分享嵌入代码
+      amapPoiId: 'B0M6OHKZZ1',
+      amapName: '蜀杨兰园大自然兰花种植基地',
+      amapAddress: '上河院子北150米',
+      longitude: '103.829083',
+      latitude: '30.819559'
     },
     // 页脚
     footer: {
@@ -169,7 +175,14 @@ export async function getSiteSettings() {
   const saved = { ...(rows[0]?.value || {}) }
   // 兼容旧结构：{ name, slogan } -> { siteName, slogan }
   if (saved.name && !saved.siteName) saved.siteName = saved.name
-  return deepMerge(defaultSiteSettings(), saved)
+  const defaults = defaultSiteSettings()
+  // 兼容旧版高德配置：历史保存的空 POI / 坐标字段回退到默认真实定位
+  const savedContact = saved.contact && typeof saved.contact === 'object' ? saved.contact : {}
+  for (const key of ['amapPoiId', 'amapName', 'amapAddress', 'longitude', 'latitude']) {
+    if (!savedContact[key]) savedContact[key] = defaults.contact[key]
+  }
+  saved.contact = savedContact
+  return deepMerge(defaults, saved)
 }
 
 export async function saveSiteSettings(value) {

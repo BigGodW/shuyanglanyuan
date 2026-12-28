@@ -70,15 +70,18 @@ function fmtDate(iso) {
       <!-- 标题区 -->
       <header
         class="ink-wash relative overflow-hidden rounded-2xl border border-brand-100 bg-white/70 px-4 py-2 md:px-8 md:py-8">
-        <OrchidDecor variant="leaves" tone="dark"
+        <!-- <OrchidDecor variant="leaves" tone="dark"
           class="pointer-events-none absolute -bottom-6 -right-4 h-32 w-24 opacity-[0.6]" />
-        <span class="seal pointer-events-none absolute p-1 right-6 top-5 hidden  text-2xl  md:block">兰文</span>
+        <span class="seal pointer-events-none absolute p-1 right-6 top-5 hidden  text-2xl  md:block">兰文</span> -->
 
         <div class="relative">
-          <div v-if="news.category" class="mb-3">
+          <div v-if="news.category" class="mb-3 flex justify-between items-center">
             <NuxtLink :to="`/news?category=${news.category.id}`" class="card-tag-ink">
               {{ news.category.name }}
             </NuxtLink>
+            <!-- 分享按钮：与元信息同一行，移动端独占一行避免拥挤 -->
+            <ShareButton text="分享" class="ml-auto" :image="news.cover || ''" :title="`${news.title} · ${siteName}`"
+              :desc="news.summary || '蜀杨兰园资讯动态，邀您共赏幽兰。'" />
           </div>
           <h1 class="font-serif-cn text-xl font-semibold leading-snug text-brand-900 md:text-3xl">{{ news.title }}</h1>
           <div class="ink-divider mt-4 w-full hidden md:block" />
@@ -93,9 +96,7 @@ function fmtDate(iso) {
               <van-icon name="eye-o" size="16" />
               {{ news.view_count }} 浏览
             </span>
-            <!-- 分享按钮：与元信息同一行，移动端独占一行避免拥挤 -->
-            <ShareButton text="分享" class="ml-auto" :image="news.cover || ''" :title="`${news.title} · ${siteName}`"
-              :desc="news.summary || '蜀杨兰园资讯动态，邀您共赏幽兰。'" />
+            
           </div>
         </div>
       </header>
@@ -106,7 +107,7 @@ function fmtDate(iso) {
       </div>
 
       <!-- 正文 -->
-      <div class="relative mt-6 rounded-2xl border border-brand-100 bg-white/70 px-4 py-5 md:px-8 md:py-8">
+      <div class="relative mt-2 md:mt-6 rounded-2xl border border-brand-100 bg-white/70 p-2 md:px-8 md:py-8">
         <OrchidDecor variant="flower" tone="dark"
           class="pointer-events-none absolute -right-6 -top-8 hidden h-32 w-32 opacity-[0.05] lg:block" />
         <div class="news-body relative font-serif-cn text-[15px] leading-8 text-brand-900/90" v-html="news.content" />
@@ -153,7 +154,7 @@ function fmtDate(iso) {
 
 
 
-      <div class="mt-10 flex flex-col items-center gap-3">
+      <div class="md:mt-10 mt-4 flex flex-col items-center gap-3">
         <NuxtLink to="/news" class="tap-text text-sm text-brand-600 hover:underline">← 返回资讯列表</NuxtLink>
         <OrchidDecor variant="quote" text="兰生幽谷，不为无人而不芳。" class="text-center" />
       </div>

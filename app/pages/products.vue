@@ -256,7 +256,7 @@ function stockLabel(item) {
               <div class="flex w-max items-center gap-1 ">
                 <button
                   type="button"
-                  class="btn-seal-chip h-8"
+                  class="btn-seal-chip h-8 border border-gray-300"
                   :class="!activeCategory ? 'is-active' : ''"
                   @click="setCategory('')"
                 >
@@ -266,7 +266,7 @@ function stockLabel(item) {
                   v-for="c in categories"
                   :key="c.id"
                   type="button"
-                  class="btn-seal-chip h-8"
+                  class="btn-seal-chip h-8 border border-gray-300"
                   :class="activeCategory === String(c.id) ? 'is-active' : ''"
                   @click="setCategory(String(c.id))"
                 >
@@ -316,7 +316,7 @@ function stockLabel(item) {
               <div class="flex w-max items-center gap-1">
                 <button
                   type="button"
-                  class="btn-seal-chip h-8"
+                  class="btn-seal-chip h-8 border border-gray-300"
                   :class="!activeType ? 'is-active' : ''"
                   @click="setType('')"
                 >
@@ -326,7 +326,7 @@ function stockLabel(item) {
                   v-for="t in types"
                   :key="t.id"
                   type="button"
-                  class="btn-seal-chip h-8"
+                  class="btn-seal-chip h-8 border border-gray-300"
                   :class="activeType === String(t.id) ? 'is-active' : 'text-brand-900'"
                   @click="setType(String(t.id))"
                 >

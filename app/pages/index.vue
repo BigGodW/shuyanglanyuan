@@ -76,8 +76,8 @@ useShareMeta(() => ({
     <section v-if="latestNews.length" class="relative overflow-hidden bg-white/70">
       <div class="decor-section absolute inset-0 opacity-50" aria-hidden="true" />
       <div class="absolute inset-0 bg-white/40" aria-hidden="true" />
-      <div class="relative mx-auto max-w-6xl px-2 py-4 md:px-6 md:py-20">
-        <div class="m-2 mb-4 flex justify-between   md:mb-10">
+      <div class="relative mx-auto max-w-6xl px-2  md:px-6 md:py-20">
+        <div class="m-2  flex justify-between   md:mb-10">
           <div>
             <div class=" flex items-center">
               <h2 class=" font-serif-cn text-2xl font-semibold text-brand-800 md:text-3xl">最新资讯</h2>
@@ -91,7 +91,7 @@ useShareMeta(() => ({
         </div>
 
         <!-- 移动端：左缩略图 + 右文字（与小程序一致）；桌面端：3 列竖版卡片 -->
-        <div class="flex flex-col gap-3 md:grid md:grid-cols-3 md:gap-5">
+        <div class="flex flex-col gap-1 md:grid md:grid-cols-3 md:gap-5">
           <NuxtLink
             v-for="n in latestNews"
             :key="n.id"
@@ -113,7 +113,7 @@ useShareMeta(() => ({
                 <span class="card-tag-ink">{{ n.category.name }}</span>
               </span>
             </div>
-            <div class="paper-grain relative flex min-w-0 flex-1 flex-col justify-center px-2 md:p-5">
+            <div class="w-full paper-grain relative flex min-w-0 flex-1 flex-col justify-center px-2 md:p-5">
               <h3 class=" font-serif-cn text-sm font-medium tracking-wide line-clamp-1 text-brand-900 md:text-base">{{ n.title }}</h3>
               <p v-if="n.summary" class="mt-1 line-clamp-1 text-xs leading-relaxed text-brand-800/74 md:mt-1.5">{{ n.summary }}</p>
               <div class="ink-divider mt-2.5 opacity-40 md:mt-3 hidden md:block" aria-hidden="true" />
@@ -138,8 +138,8 @@ useShareMeta(() => ({
     <section v-if="featuredOrchids.length" class="relative overflow-hidden border-y border-brand-100 bg-cream">
       <div class="decor-card absolute inset-0 opacity-70" aria-hidden="true" />
       <div class="absolute inset-0 bg-cream/45" aria-hidden="true" />
-      <div class="relative mx-auto max-w-6xl px-2 py-4 md:px-6 md:py-20">
-        <div class="m-2 mb-4 flex  justify-between  md:mb-10">
+      <div class="relative mx-auto max-w-6xl px-2 py-2 md:px-6 md:py-20">
+        <div class="m-2  flex  justify-between  md:mb-10">
           <div>
             <div class="flex items-center-safe">
             <h2 class=" font-serif-cn text-2xl font-semibold text-brand-800 md:text-3xl">精品兰花</h2>
@@ -153,7 +153,7 @@ useShareMeta(() => ({
           </NuxtLink>
         </div>
 
-        <div class="mx-2 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5">
+        <div class=" grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-5">
           <NuxtLink
             v-for="item in featuredOrchids"
             :key="item.id"

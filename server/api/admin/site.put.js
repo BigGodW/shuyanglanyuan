@@ -35,6 +35,22 @@ export default defineEventHandler(async (event) => {
       : defaultSiteSettings()[key].pageSize
   }
 
+  // 高德地图 POI 文本字段：去除首尾空白并限制长度
+  for (const [key, maxLen] of [['amapPoiId', 64], ['amapName', 120], ['amapAddress', 200]]) {
+    merged.contact[key] = String(merged.contact?.[key] ?? '').trim().slice(0, maxLen)
+  }
+
+  // 高德地图经纬度：有值则校验为合法数值范围，留空则保持空字符串
+  for (const [key, min, max] of [['longitude', -180, 180], ['latitude', -90, 90]]) {
+    const raw = String(merged.contact?.[key] ?? '').trim()
+    if (!raw) {
+      merged.contact[key] = ''
+    } else {
+      const n = Number(raw)
+      merged.contact[key] = Number.isFinite(n) && n >= min && n <= max ? String(n) : ''
+    }
+  }
+
   await saveSiteSettings(merged)
   return { ok: true, settings: merged }
 })
