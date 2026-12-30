@@ -17,6 +17,7 @@ const navs = [
   { label: '兰花品种', to: '/products' },
   { label: '资讯动态', to: '/news' },
   { label: '联系我们', to: '/contact' },
+  { label: '用户手册', to: '/manual' },
   { label: '登录 / 注册', to: '/login' }
 ]
 </script>

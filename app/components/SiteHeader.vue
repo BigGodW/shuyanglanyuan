@@ -150,6 +150,17 @@ watch(
           {{ item.label }}
         </NuxtLink>
 
+        <NuxtLink
+          to="/manual"
+          class="flex min-h-[44px] items-center gap-3 rounded-lg px-4 py-3 text-sm"
+          :class="isActive('/manual') ? 'bg-brand-100 font-medium text-brand-800' : 'text-brand-800/80'"
+        >
+          <span class="flex h-7 w-7 items-center justify-center rounded-full bg-brand-50 text-brand-600">
+            <van-icon name="description-o" size="14" />
+          </span>
+          用户手册
+        </NuxtLink>
+
         <div class="mt-2 rounded-lg bg-brand-50 px-4 py-3 text-xs text-brand-800/70">
           <template v-if="user">
             <p class="text-sm font-medium text-brand-800">{{ user.nickname || user.username }}</p>
