@@ -68,7 +68,8 @@ const navs = [
           </h3>
           <ul class="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
             <li v-for="n in navs" :key="n.to">
-              <NuxtLink :to="n.to" class="tap-text text-brand-100/80 transition-colors hover:text-cream">{{ n.label }}</NuxtLink>
+              <a v-if="n.to === '/manual'" href="/manual" class="tap-text text-brand-100/80 transition-colors hover:text-cream">{{ n.label }}</a>
+              <NuxtLink v-else :to="n.to" class="tap-text text-brand-100/80 transition-colors hover:text-cream">{{ n.label }}</NuxtLink>
             </li>
           </ul>
         </div>

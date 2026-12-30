@@ -150,8 +150,8 @@ watch(
           {{ item.label }}
         </NuxtLink>
 
-        <NuxtLink
-          to="/manual"
+        <a
+          href="/manual"
           class="flex min-h-[44px] items-center gap-3 rounded-lg px-4 py-3 text-sm"
           :class="isActive('/manual') ? 'bg-brand-100 font-medium text-brand-800' : 'text-brand-800/80'"
         >
@@ -159,7 +159,7 @@ watch(
             <van-icon name="description-o" size="14" />
           </span>
           用户手册
-        </NuxtLink>
+        </a>
 
         <div class="mt-2 rounded-lg bg-brand-50 px-4 py-3 text-xs text-brand-800/70">
           <template v-if="user">
